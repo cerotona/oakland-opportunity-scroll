@@ -4,14 +4,10 @@ import { z } from "zod";
 import { getChatGPTUser } from "../../chatgpt-auth";
 import { getDb } from "../../../db";
 import { appUsers, recommendations, studentProfiles } from "../../../db/schema";
+import { opportunityIds } from "../../opportunity-ids.js";
 
 export const dynamic = "force-dynamic";
 
-const opportunityIds = new Set([
-  "oakland-promise-2027", "calkids", "yep", "curyj", "trybe", "ebmud", "oakland-summer", "youth-beat",
-  "promise-great-expectations", "promise-k12", "moore-memorial", "rising-sun", "new-door", "team-oakland",
-  "oakland-recreation-aide", "oakland-lifeguard", "oakland-sports-official", "east-bay-parks-jobs",
-]);
 const bodySchema = z.object({
   studentCode: z.string().trim().toUpperCase().regex(/^[A-HJ-NP-Z2-9]{12}$/),
   opportunityId: z.string().max(80),

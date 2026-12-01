@@ -31,7 +31,7 @@
         <button id="profileSubmit" class="profile-submit" type="submit">Save and explore</button>
         <button id="profileCancel" class="profile-link" type="button" hidden>Back to feed</button>
         <a class="profile-link signout-link" href="/signout-with-chatgpt?return_to=%2Ffeed.html" target="_top">Sign out</a>
-        <button id="profileDelete" class="profile-link delete-link" type="button" hidden>Delete my account, profile, and saved cards</button>
+        <button id="profileDelete" class="profile-link delete-link" type="button" hidden>Delete my account and data</button>
       </form>
     </div>
   </section>
@@ -47,12 +47,12 @@
       <select id="ageSelect"><option value="all">Any age (14–19)</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option></select>
       <span class="field-label">I want to see</span>
       <div class="segmented" role="group" aria-label="Opportunity type"><button type="button" class="active" data-type="all">All</button><button type="button" data-type="scholarship">Scholarships</button><button type="button" data-type="internship">Internships</button><button type="button" data-type="job">Jobs</button></div>
-      <p class="filter-note">Every listing links to the organization that runs it. Check its page before applying.</p>
+      <button id="aboutTab" class="profile-link" type="button">About this app</button><p class="filter-note">Every listing links to the organization that runs it. Check its page before applying.</p>
     </aside>
 
     <main id="feed" class="feed" tabindex="0" aria-label="Opportunity feed"></main>
 
-    <nav class="bottom-nav" aria-label="Main navigation"><button id="feedTab" type="button" class="active" aria-current="page"><span class="nav-icon">▣</span>Explore</button><button id="sharedTab" type="button"><span class="nav-icon">✉</span>For you <span id="sharedCount" class="saved-count" hidden>0</span></button><button id="savedTab" type="button"><span class="nav-icon">♡</span>Saved <span id="savedCount" class="saved-count" hidden>0</span></button><button id="aboutTab" type="button"><span class="nav-icon">ⓘ</span>About</button></nav>
+    <nav class="bottom-nav" aria-label="Main navigation"><button id="feedTab" type="button" class="active" aria-current="page"><span class="nav-icon">▣</span>Explore</button><button id="sharedTab" type="button"><span class="nav-icon">✉</span>For you <span id="sharedCount" class="saved-count" hidden>0</span></button><button id="savedTab" type="button"><span class="nav-icon">♡</span>Saved <span id="savedCount" class="saved-count" hidden>0</span></button><a class="nav-link" id="inboxTab" href="/inbox.html"><span class="nav-icon">▤</span>Inbox</a><a class="nav-link" href="/writer.html"><span class="nav-icon">✎</span>Write</a><a class="nav-link" href="/tracker.html"><span class="nav-icon">◷</span>Track</a></nav>
   </div>
 
   <dialog id="detailsDialog" class="details-dialog"><div class="dialog-inner"><button id="dialogClose" class="dialog-close" type="button" aria-label="Close details">×</button><div id="dialogContent"></div></div></dialog>

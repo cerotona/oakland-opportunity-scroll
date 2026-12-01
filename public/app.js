@@ -3,7 +3,8 @@ import { opportunities, opportunityAttributes } from './catalog.js';
 import { shouldWrapFeed } from './feed-loop.js';
 
 const storageKey = "oakland-opportunity-saved-v1";
-const state = { age: "all", type: "all", tab: "feed", saved: new Set(), profile: null, account: null, recommendations: [] };
+const initialTab = location.hash === "#for-you" ? "shared" : location.hash === "#saved" ? "saved" : "feed";
+const state = { age: "all", type: "all", tab: initialTab, saved: new Set(), profile: null, account: null, recommendations: [] };
 const feed = document.getElementById("feed");
 const statusRegion = document.getElementById("liveStatus");
 const dialog = document.getElementById("detailsDialog");
@@ -37,6 +38,7 @@ function cardHTML(item, index, allItems) {
       ${item.matchReason ? `<div class="match-reason">Suggested because: ${escapeHTML(item.matchReason)}</div>` : ""}
       <div class="facts"><span class="fact"><b>WHO</b> ${escapeHTML(item.ageLabel)}</span><span class="fact"><b>WHAT</b> ${escapeHTML(item.offer)}</span></div>
       <div class="actions"><button class="primary-action details-action" type="button" data-id="${item.id}">See details</button><a class="secondary-action" href="${item.url}" target="_blank" rel="noopener noreferrer" aria-label="Open official source for ${escapeHTML(item.title)}">Official source</a><button class="save-action" type="button" data-id="${item.id}" aria-pressed="${saved}" aria-label="${saved ? "Remove from" : "Add to"} saved opportunities">${saved ? "♥ Saved" : "♡ Save"}</button></div>
+      <div class="next-actions"><a href="/writer.html?opportunity=${encodeURIComponent(item.id)}">Write a draft</a><a href="/tracker.html?opportunity=${encodeURIComponent(item.id)}">Track this</a></div>
       <div class="source-line">Source: <a href="${item.url}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.source)}</a> · Checked ${item.checked}</div>
     </div>${index === 0 ? '<div class="scroll-cue" aria-hidden="true">SCROLL TO EXPLORE ↓</div>' : index === allItems.length - 1 && allItems.length > 1 ? '<button class="loop-cue" type="button">Back to first opportunity</button>' : ""}</article>`;
 }
@@ -44,7 +46,7 @@ function render(preserveScroll = false) {
   const previousScroll = feed.scrollTop;
   const items = filteredOpportunities();
   if (state.tab === "about") {
-    feed.innerHTML = `<section class="about-card"><div class="about-inner"><p class="eyebrow">ABOUT THE SCROLL</p><h1>Big opportunities. One swipe away.</h1><p>Built for Oakland youth ages 14–19. We collect scholarship, internship, and job leads in one place and link you to the organization that runs each one.</p><p>Listings were checked on Dec 1, 2026. Openings, deadlines, and eligibility can change. Always confirm on the official source before applying.</p><p>Your profile and saved cards are stored with your signed-in account. Teachers can send catalog listings when you share your code; they do not see your profile. You can edit or delete them from My profile. We do not collect application forms.</p><a href="#feed" id="backToFeed">Explore opportunities</a></div></section>`;
+    feed.innerHTML = `<section class="about-card"><div class="about-inner"><p class="eyebrow">ABOUT THE SCROLL</p><h1>Big opportunities. One swipe away.</h1><p>Built for Oakland youth ages 14–19. We collect scholarship, internship, and job leads in one place and link you to the organization that runs each one.</p><p>Listings were checked on Dec 1, 2026. Openings, deadlines, and eligibility can change. Always confirm on the official source before applying.</p><p>Your profile, saved cards, inbox, writing drafts, and application tracker belong to your signed-in student account. Student conversations require accepted connection requests and are not monitored live. Teachers can send catalog listings when you share your teacher code; they do not see your profile or inbox. The writing guide uses only your words and does not submit applications.</p><a href="#feed" id="backToFeed">Explore opportunities</a></div></section>`;
   } else if (!items.length) {
     feed.innerHTML = `<section class="empty"><div class="empty-inner"><div class="empty-symbol" aria-hidden="true">✳</div><h1>${state.tab === "saved" ? "Nothing saved yet." : state.tab === "shared" ? "Nothing from teachers yet." : "No matches yet."}</h1><p>${state.tab === "saved" ? "Tap Save on a card to keep it in your account." : state.tab === "shared" ? "Share your code with a trusted teacher to get recommendations here." : "Try another age or opportunity type."}</p><button id="emptyAction" type="button">${state.tab === "saved" || state.tab === "shared" ? "Explore opportunities" : "Clear filters"}</button></div></section>`;
   } else { feed.innerHTML = items.map((item, index) => cardHTML(item, index, items)).join(""); }
@@ -69,7 +71,7 @@ function setTab(tab) { state.tab = tab; render(); }
 document.getElementById("feedTab").addEventListener("click", () => setTab("feed"));
 document.getElementById("sharedTab").addEventListener("click", () => setTab("shared"));
 document.getElementById("savedTab").addEventListener("click", () => setTab("saved"));
-document.getElementById("aboutTab").addEventListener("click", () => setTab("about"));
+document.getElementById("aboutTab").addEventListener("click", () => { setTab("about"); toggleFilters(false); });
 document.getElementById("ageSelect").addEventListener("change", event => { state.age = event.target.value; state.tab = "feed"; render(); });
 document.querySelector(".segmented").addEventListener("click", event => { const button = event.target.closest("button[data-type]"); if (!button) return; state.type = button.dataset.type; document.querySelectorAll(".segmented button").forEach(value => value.classList.toggle("active", value === button)); state.tab = "feed"; render(); });
 const panel = document.getElementById("filterPanel");
@@ -121,7 +123,7 @@ profileForm.elements.gpa.addEventListener('input', () => {
 document.getElementById('profileCancel').addEventListener('click', closeProfileGate);
 document.getElementById('copyCode').addEventListener('click', async () => { try { await navigator.clipboard.writeText(state.account.shareCode); statusRegion.textContent = 'Code copied'; document.getElementById('copyCode').textContent = 'Copied'; } catch { statusRegion.textContent = 'Copy the code shown above'; } });
 document.getElementById('profileDelete').addEventListener('click', async () => {
-  if (!confirm('Delete your account, profile, saved cards, and teacher recommendations? This cannot be undone.')) return;
+  if (!confirm('Delete your account, profile, saved cards, inbox messages, drafts, tracker, and teacher recommendations? This cannot be undone.')) return;
   const response = await fetch('/api/account', { method: 'DELETE' });
   if (!response.ok) { profileError.textContent = 'Could not delete your profile. Please try again.'; profileError.hidden = false; return; }
   state.profile = null; state.account = null; state.saved.clear(); state.recommendations = []; profileForm.reset(); showRolePanel();
