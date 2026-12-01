@@ -5,7 +5,8 @@ import { loanGuide } from './loan-guide.js';
 
 const storageKey = "oakland-opportunity-saved-v1";
 const initialTab = location.hash === "#for-you" ? "shared" : location.hash === "#saved" ? "saved" : "feed";
-const state = { age: "all", type: "all", tab: initialTab, saved: new Set(), profile: null, account: null, recommendations: [] };
+const initialType = location.hash === "#loans" ? "loan" : "all";
+const state = { age: "all", type: initialType, tab: initialTab, saved: new Set(), profile: null, account: null, recommendations: [] };
 const feed = document.getElementById("feed");
 const statusRegion = document.getElementById("liveStatus");
 const dialog = document.getElementById("detailsDialog");
@@ -69,6 +70,7 @@ function render(preserveScroll = false) {
   document.getElementById("savedCount").hidden = state.saved.size === 0;
   document.getElementById("sharedCount").textContent = new Set(state.recommendations.map(item => item.opportunityId)).size;
   document.getElementById("sharedCount").hidden = state.recommendations.length === 0;
+  document.querySelectorAll(".segmented button[data-type]").forEach(button => button.classList.toggle("active", button.dataset.type === state.type));
   for (const [id, tab] of [["feedTab", "feed"], ["sharedTab", "shared"], ["savedTab", "saved"], ["aboutTab", "about"]]) {
     const button = document.getElementById(id);
     button.classList.toggle("active", state.tab === tab);
