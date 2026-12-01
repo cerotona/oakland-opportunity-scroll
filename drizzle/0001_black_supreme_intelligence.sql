@@ -1,0 +1,1 @@
+ALTER TABLE `student_profiles` ADD `gpa_type` text DEFAULT 'unweighted' NOT NULL;

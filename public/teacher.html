@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101522">
+  <title>Teacher desk · Oakland Opportunity Scroll</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./teacher.css"><script type="module" src="./teacher.js"></script>
+</head>
+<body>
+  <header class="teacher-header"><a href="/feed.html" class="brand">O<span>✳</span> <strong>OPPORTUNITY SCROLL</strong></a><a href="/signout-with-chatgpt?return_to=%2Ffeed.html" target="_top">Sign out</a></header>
+  <main class="teacher-main">
+    <p class="eyebrow">TEACHER DESK</p><h1>Put an opportunity in their hands.</h1><p class="intro">Ask a student to share their private code. Choose a catalog listing, add an optional note, and send it to their “For you” tab. You won’t see their age, grades, GPA, or saved cards.</p>
+    <div id="loading" role="status">Loading your account…</div>
+    <section id="teacherContent" hidden>
+      <div class="teacher-grid">
+        <form id="sendForm" class="panel">
+          <h2>Send a recommendation</h2>
+          <label>Student code<input name="studentCode" required maxlength="12" minlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="12-character code"></label>
+          <label>Opportunity<select name="opportunityId" required><option value="">Choose a listing</option></select></label>
+          <div id="listingPreview" class="listing-preview" hidden></div>
+          <label>Personal note <span>(optional, 280 characters)</span><textarea name="note" maxlength="280" rows="3" placeholder="Why this might be a good fit"></textarea></label>
+          <button class="send-button" type="submit">Send to student</button><p id="sendStatus" role="status"></p>
+        </form>
+        <aside class="panel info-panel"><p class="eyebrow">HOW IT WORKS</p><h2>A direct handoff.</h2><ol><li>The student creates an account and completes their profile.</li><li>They give you their code from “My profile.”</li><li>You send a scholarship, internship, or job from this catalog.</li><li>It appears in their feed and “For you” tab.</li></ol><p>Teacher accounts are self-declared. Share codes only with people you trust; students can delete their account and recommendations.</p></aside>
+      </div>
+      <section class="panel sent-panel"><h2>Recently sent</h2><div id="sentList"></div></section>
+      <button id="deleteAccount" class="delete-button" type="button">Delete my teacher account</button>
+    </section>
+  </main>
+</body></html>

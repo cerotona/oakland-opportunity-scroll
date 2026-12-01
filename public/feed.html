@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101522">
-  <meta name="description" content="A scrollable guide to scholarships and internships for Oakland youth ages 14–19.">
+  <meta name="description" content="A scrollable guide to scholarships, internships, and jobs for Oakland youth ages 14–19.">
   <title>Oakland Opportunity Scroll</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,17 +19,19 @@
       <p class="eyebrow">OAKLAND OPPORTUNITY SCROLL</p>
       <h1 id="profileTitle">Finding your fit.</h1>
       <p id="profileIntro">Loading your opportunities…</p>
-      <div id="signInPanel" hidden><a class="profile-submit" href="/signin-with-chatgpt?return_to=%2Ffeed.html" target="_top">Continue with ChatGPT</a><p class="profile-note">Students under 18 need a parent or guardian’s permission to use ChatGPT.</p></div>
-      <form id="profileForm" hidden>
+      <div id="rolePanel" class="role-panel" hidden><p>Choose how you’ll use the scroll.</p><button id="studentRole" class="profile-submit" type="button">Create student account</button><label>Teacher name<input id="teacherName" maxlength="60" autocomplete="name" placeholder="Your name"></label><button id="teacherRole" class="profile-submit teacher-role" type="button">Create teacher account</button><p class="profile-note">Teacher accounts are self-declared. Students share a private code to receive your recommendations.</p><p id="roleError" class="profile-error" role="alert" hidden></p></div><div id="signInPanel" hidden><a class="profile-submit" href="/signin-with-chatgpt?return_to=%2Ffeed.html" target="_top">Create account or sign in with ChatGPT</a><p class="profile-note">Students under 18 need a parent or guardian’s permission to use ChatGPT.</p></div>
+      <form id="profileForm" hidden><div id="shareCodePanel" class="share-code-panel" hidden><p class="eyebrow">FOR TEACHER RECOMMENDATIONS</p><p>Give a trusted teacher this code so they can send you a listing. They cannot see your profile answers.</p><div class="code-line"><strong id="shareCode"></strong><button id="copyCode" type="button">Copy</button></div></div>
         <div class="profile-grid"><label>Age<select name="age" required><option value="">Choose age</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option></select></label><label>Grade<select name="grade" required><option value="">Choose grade</option><option value="9">9th</option><option value="10">10th</option><option value="11">11th</option><option value="12">12th</option><option value="recent">Recent graduate</option></select></label></div>
-        <label>Unweighted GPA <span>(optional)</span><input name="gpa" type="number" min="0" max="4" step="0.01" inputmode="decimal" placeholder="0.0 to 4.0"></label>
+        <label>GPA <span>(optional)</span><input name="gpa" type="number" min="0" max="10" step="0.01" inputmode="decimal" placeholder="For example, 4.35"></label>
+        <label class="weighted-label"><input name="gpaWeighted" type="checkbox"> My school reports this as a weighted GPA</label>
         <fieldset><legend>Do you live in Oakland?</legend><label class="radio-label"><input type="radio" name="oaklandResident" value="yes" required> Yes</label><label class="radio-label"><input type="radio" name="oaklandResident" value="no"> No</label></fieldset>
         <fieldset><legend>What are you into? <span>Pick any.</span></legend><div class="interest-grid"><label><input type="checkbox" name="interests" value="arts"> Arts & media</label><label><input type="checkbox" name="interests" value="technology"> Technology</label><label><input type="checkbox" name="interests" value="science"> Science</label><label><input type="checkbox" name="interests" value="health"> Health</label><label><input type="checkbox" name="interests" value="business"> Business</label><label><input type="checkbox" name="interests" value="community"> Community</label><label><input type="checkbox" name="interests" value="environment"> Environment</label><label><input type="checkbox" name="interests" value="sports"> Sports</label></div></fieldset>
-        <label>Show me<select name="preferredType"><option value="both">Scholarships and internships</option><option value="scholarship">Mostly scholarships</option><option value="internship">Mostly internships</option></select></label>
+        <label>Show me<select name="preferredType"><option value="both">All opportunities</option><option value="scholarship">Mostly scholarships</option><option value="internship">Mostly internships</option><option value="job">Mostly jobs</option></select></label>
         <p id="profileError" class="profile-error" role="alert" hidden></p>
         <button id="profileSubmit" class="profile-submit" type="submit">Save and explore</button>
         <button id="profileCancel" class="profile-link" type="button" hidden>Back to feed</button>
-        <button id="profileDelete" class="profile-link delete-link" type="button" hidden>Delete my profile and saved cards</button>
+        <a class="profile-link signout-link" href="/signout-with-chatgpt?return_to=%2Ffeed.html" target="_top">Sign out</a>
+        <button id="profileDelete" class="profile-link delete-link" type="button" hidden>Delete my account, profile, and saved cards</button>
       </form>
     </div>
   </section>
@@ -44,13 +46,13 @@
       <label for="ageSelect">Your age</label>
       <select id="ageSelect"><option value="all">Any age (14–19)</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option></select>
       <span class="field-label">I want to see</span>
-      <div class="segmented" role="group" aria-label="Opportunity type"><button type="button" class="active" data-type="all">All</button><button type="button" data-type="scholarship">Scholarships</button><button type="button" data-type="internship">Internships</button></div>
+      <div class="segmented" role="group" aria-label="Opportunity type"><button type="button" class="active" data-type="all">All</button><button type="button" data-type="scholarship">Scholarships</button><button type="button" data-type="internship">Internships</button><button type="button" data-type="job">Jobs</button></div>
       <p class="filter-note">Every listing links to the organization that runs it. Check its page before applying.</p>
     </aside>
 
-    <main id="feed" class="feed" aria-label="Opportunity feed"></main>
+    <main id="feed" class="feed" tabindex="0" aria-label="Opportunity feed"></main>
 
-    <nav class="bottom-nav" aria-label="Main navigation"><button id="feedTab" type="button" class="active" aria-current="page"><span class="nav-icon">▣</span>Explore</button><button id="savedTab" type="button"><span class="nav-icon">♡</span>Saved <span id="savedCount" class="saved-count" hidden>0</span></button><button id="aboutTab" type="button"><span class="nav-icon">ⓘ</span>About</button></nav>
+    <nav class="bottom-nav" aria-label="Main navigation"><button id="feedTab" type="button" class="active" aria-current="page"><span class="nav-icon">▣</span>Explore</button><button id="sharedTab" type="button"><span class="nav-icon">✉</span>For you <span id="sharedCount" class="saved-count" hidden>0</span></button><button id="savedTab" type="button"><span class="nav-icon">♡</span>Saved <span id="savedCount" class="saved-count" hidden>0</span></button><button id="aboutTab" type="button"><span class="nav-icon">ⓘ</span>About</button></nav>
   </div>
 
   <dialog id="detailsDialog" class="details-dialog"><div class="dialog-inner"><button id="dialogClose" class="dialog-close" type="button" aria-label="Close details">×</button><div id="dialogContent"></div></div></dialog>

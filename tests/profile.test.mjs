@@ -4,7 +4,24 @@ import { normalizeProfile, rankOpportunities } from '../public/profile.js';
 
 test('normalizes a student profile without requiring GPA', () => {
   const profile = normalizeProfile({ age: 16, grade: '11', gpa: '', oaklandResident: true, interests: ['arts', 'arts', 'technology'], preferredType: 'both' });
-  assert.deepEqual(profile, { age: 16, grade: '11', gpa: null, oaklandResident: true, interests: ['arts', 'technology'], preferredType: 'both' });
+  assert.deepEqual(profile, { age: 16, grade: '11', gpa: null, gpaType: 'unweighted', oaklandResident: true, interests: ['arts', 'technology'], preferredType: 'both' });
+});
+
+test('accepts jobs as a preferred opportunity type', () => {
+  const profile = normalizeProfile({ age: 16, grade: '10', gpa: '', oaklandResident: true, interests: [], preferredType: 'job' });
+  assert.equal(profile.preferredType, 'job');
+});
+
+test('accepts a weighted GPA above 4.0', () => {
+  const profile = normalizeProfile({ age: 17, grade: '12', gpa: '4.65', gpaType: 'weighted', oaklandResident: true, interests: ['science'], preferredType: 'both' });
+  assert.equal(profile.gpa, 4.65);
+  assert.equal(profile.gpaType, 'weighted');
+});
+
+test('does not treat a weighted GPA as meeting an unweighted scholarship minimum', () => {
+  const profile = normalizeProfile({ age: 17, grade: '12', gpa: '4.65', gpaType: 'weighted', oaklandResident: true, interests: ['science'], preferredType: 'scholarship' });
+  const [ranked] = rankOpportunities([{ id: 'example', ages: [17], grades: ['12'], type: 'scholarship', topics: ['science'], minGpa: 2 }], profile);
+  assert.doesNotMatch(ranked.matchReason, /GPA meets/i);
 });
 
 test('rejects ages outside 14 through 19 and impossible GPA', () => {
