@@ -1,11 +1,12 @@
 # Oakland Opportunity Scroll
 
-A phone-first opportunity feed for Oakland students ages 14–19. Students can scroll through scholarships, internships, and jobs; save opportunities; get profile-based recommendations; write application drafts; and track their progress. Teachers can share opportunities with linked students. The feed loops from the last card back to the first.
+A phone-first opportunity feed for Oakland students ages 14–19. Students can scroll through scholarships, internships, jobs, and a student loan guide; save opportunities; get profile-based recommendations; write application drafts; and track their progress. Teachers can share opportunities with linked students. The feed loops from the last card back to the first.
 
 ## Student features
 
 - Sign in with ChatGPT and create a student profile with age, grade, interests, and GPA. Weighted GPAs above 4.0 are accepted.
 - Browse curated opportunity cards and open the official source for current eligibility and deadlines.
+- Swipe through a five-step student loan guide covering borrowing, interest, federal loan types, the FAFSA, aid offers, and repayment. It links to Federal Student Aid and does not recommend a lender or collect loan applications.
 - Opt into a one-to-one inbox. Students exchange separate connection codes, accept requests before chatting, and can block or report a contact. Profile data and email are not shown to peers.
 - Build an editable application draft from the student's own answers, then save it to their account. The writing guide is deterministic and does not use an AI model or submit applications.
 - Track an opportunity from interest through offer or closure, with a personal deadline and next-step notes.

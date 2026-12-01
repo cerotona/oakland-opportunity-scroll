@@ -1,6 +1,7 @@
 import { normalizeProfile, rankOpportunities } from './profile.js';
 import { opportunities, opportunityAttributes } from './catalog.js';
 import { shouldWrapFeed } from './feed-loop.js';
+import { loanGuide } from './loan-guide.js';
 
 const storageKey = "oakland-opportunity-saved-v1";
 const initialTab = location.hash === "#for-you" ? "shared" : location.hash === "#saved" ? "saved" : "feed";
@@ -25,7 +26,18 @@ function filteredOpportunities() {
   const ordered = state.profile ? rankOpportunities(opportunities.map(item => ({ ...item, ...opportunityAttributes[item.id] })), state.profile) : opportunities;
   const sharedIds = new Set(state.recommendations.map(item => item.opportunityId));
   const prioritized = state.tab === "feed" ? [...ordered].sort((a, b) => Number(sharedIds.has(b.id)) - Number(sharedIds.has(a.id))) : ordered;
-  return prioritized.filter(item => (state.age === "all" || item.ages.includes(Number(state.age))) && (state.type === "all" || item.type === state.type) && (state.tab !== "saved" || state.saved.has(item.id)) && (state.tab !== "shared" || sharedIds.has(item.id)));
+  const categoryMatches = item => state.type === "all" || (state.type === "loan" && state.tab !== "feed") || item.type === state.type;
+  return prioritized.filter(item => (state.age === "all" || item.ages.includes(Number(state.age))) && categoryMatches(item) && (state.tab !== "saved" || state.saved.has(item.id)) && (state.tab !== "shared" || sharedIds.has(item.id)));
+}
+function loanCardHTML(item, index) {
+  return `<article class="card loan-card" style="--accent:${item.accent};--bg:${item.bg};--glow:${item.glow}" aria-label="${escapeHTML(item.title)}">
+    <div class="card-art" aria-hidden="true">${escapeHTML(item.art)}</div>
+    <div class="card-content"><div class="card-topline"><span class="tag">STUDENT LOANS</span><span class="tag secondary">${escapeHTML(item.step)}</span></div>
+      <h1>${escapeHTML(item.title)}</h1><p class="summary">${escapeHTML(item.summary)}</p>
+      <ul class="loan-points">${item.points.map(point => `<li>${escapeHTML(point)}</li>`).join('')}</ul>
+      <div class="actions"><a class="primary-action" href="${item.primaryUrl}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.primaryLabel)}</a></div>
+      <div class="source-line">Source: <a href="${item.sourceUrl}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.sourceLabel)}</a> · Review current terms on the official site</div>
+    </div>${index === 0 ? '<div class="scroll-cue" aria-hidden="true">SCROLL TO LEARN ↓</div>' : index === loanGuide.length - 1 ? '<button class="loop-cue" type="button">Back to first loan step</button>' : ''}</article>`;
 }
 function cardHTML(item, index, allItems) {
   const recommendation = state.recommendations.find(value => value.opportunityId === item.id);
@@ -46,7 +58,9 @@ function render(preserveScroll = false) {
   const previousScroll = feed.scrollTop;
   const items = filteredOpportunities();
   if (state.tab === "about") {
-    feed.innerHTML = `<section class="about-card"><div class="about-inner"><p class="eyebrow">ABOUT THE SCROLL</p><h1>Big opportunities. One swipe away.</h1><p>Built for Oakland youth ages 14–19. We collect scholarship, internship, and job leads in one place and link you to the organization that runs each one.</p><p>Listings were checked on Dec 1, 2026. Openings, deadlines, and eligibility can change. Always confirm on the official source before applying.</p><p>Your profile, saved cards, inbox, writing drafts, and application tracker belong to your signed-in student account. Student conversations require accepted connection requests and are not monitored live. Teachers can send catalog listings when you share your teacher code; they do not see your profile or inbox. The writing guide uses only your words and does not submit applications.</p><a href="#feed" id="backToFeed">Explore opportunities</a></div></section>`;
+    feed.innerHTML = `<section class="about-card"><div class="about-inner"><p class="eyebrow">ABOUT THE SCROLL</p><h1>Big opportunities. One swipe away.</h1><p>Built for Oakland youth ages 14–19. We collect scholarship, internship, and job leads in one place and link you to the organization that runs each one. The Student Loans section explains borrowing and links to Federal Student Aid.</p><p>Listings were checked on Dec 1, 2026. Openings, deadlines, and eligibility can change. Always confirm on the official source before applying. Loan rules and rates can change too; check the current terms before borrowing.</p><p>Your profile, saved cards, inbox, writing drafts, and application tracker belong to your signed-in student account. Student conversations require accepted connection requests and are not monitored live. Teachers can send catalog listings when you share your teacher code; they do not see your profile or inbox. The writing guide uses only your words and does not submit applications.</p><a href="#feed" id="backToFeed">Explore opportunities</a></div></section>`;
+  } else if (state.tab === "feed" && state.type === "loan") {
+    feed.innerHTML = loanGuide.map(loanCardHTML).join('');
   } else if (!items.length) {
     feed.innerHTML = `<section class="empty"><div class="empty-inner"><div class="empty-symbol" aria-hidden="true">✳</div><h1>${state.tab === "saved" ? "Nothing saved yet." : state.tab === "shared" ? "Nothing from teachers yet." : "No matches yet."}</h1><p>${state.tab === "saved" ? "Tap Save on a card to keep it in your account." : state.tab === "shared" ? "Share your code with a trusted teacher to get recommendations here." : "Try another age or opportunity type."}</p><button id="emptyAction" type="button">${state.tab === "saved" || state.tab === "shared" ? "Explore opportunities" : "Clear filters"}</button></div></section>`;
   } else { feed.innerHTML = items.map((item, index) => cardHTML(item, index, items)).join(""); }
