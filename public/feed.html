@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101522">
+  <meta name="description" content="A scrollable guide to scholarships and internships for Oakland youth ages 14–19.">
+  <title>Oakland Opportunity Scroll</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body class="profile-loading">
+  <section id="profileGate" class="profile-gate" aria-label="Student profile">
+    <div class="profile-box">
+      <div class="profile-brand">O<span>✳</span></div>
+      <p class="eyebrow">OAKLAND OPPORTUNITY SCROLL</p>
+      <h1 id="profileTitle">Finding your fit.</h1>
+      <p id="profileIntro">Loading your opportunities…</p>
+      <div id="signInPanel" hidden><a class="profile-submit" href="/signin-with-chatgpt?return_to=%2Ffeed.html" target="_top">Continue with ChatGPT</a><p class="profile-note">Students under 18 need a parent or guardian’s permission to use ChatGPT.</p></div>
+      <form id="profileForm" hidden>
+        <div class="profile-grid"><label>Age<select name="age" required><option value="">Choose age</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option></select></label><label>Grade<select name="grade" required><option value="">Choose grade</option><option value="9">9th</option><option value="10">10th</option><option value="11">11th</option><option value="12">12th</option><option value="recent">Recent graduate</option></select></label></div>
+        <label>Unweighted GPA <span>(optional)</span><input name="gpa" type="number" min="0" max="4" step="0.01" inputmode="decimal" placeholder="0.0 to 4.0"></label>
+        <fieldset><legend>Do you live in Oakland?</legend><label class="radio-label"><input type="radio" name="oaklandResident" value="yes" required> Yes</label><label class="radio-label"><input type="radio" name="oaklandResident" value="no"> No</label></fieldset>
+        <fieldset><legend>What are you into? <span>Pick any.</span></legend><div class="interest-grid"><label><input type="checkbox" name="interests" value="arts"> Arts & media</label><label><input type="checkbox" name="interests" value="technology"> Technology</label><label><input type="checkbox" name="interests" value="science"> Science</label><label><input type="checkbox" name="interests" value="health"> Health</label><label><input type="checkbox" name="interests" value="business"> Business</label><label><input type="checkbox" name="interests" value="community"> Community</label><label><input type="checkbox" name="interests" value="environment"> Environment</label><label><input type="checkbox" name="interests" value="sports"> Sports</label></div></fieldset>
+        <label>Show me<select name="preferredType"><option value="both">Scholarships and internships</option><option value="scholarship">Mostly scholarships</option><option value="internship">Mostly internships</option></select></label>
+        <p id="profileError" class="profile-error" role="alert" hidden></p>
+        <button id="profileSubmit" class="profile-submit" type="submit">Save and explore</button>
+        <button id="profileCancel" class="profile-link" type="button" hidden>Back to feed</button>
+        <button id="profileDelete" class="profile-link delete-link" type="button" hidden>Delete my profile and saved cards</button>
+      </form>
+    </div>
+  </section>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#feed" aria-label="Oakland Opportunity Scroll home"><span class="brand-mark">O<span>✳</span></span><span>OPPORTUNITY<br><strong>SCROLL</strong></span></a>
+      <div class="topbar-right"><span class="city-pill">MADE FOR OAKLAND</span><button id="profileToggle" class="profile-trigger" type="button">My profile</button><button id="filterToggle" class="icon-button filter-toggle" type="button" aria-controls="filterPanel" aria-expanded="false" aria-label="Open filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button></div>
+    </header>
+
+    <aside id="filterPanel" class="filter-panel" hidden>
+      <div class="filter-heading"><div><p class="eyebrow">FIND YOUR FIT</p><h2>Make it yours.</h2></div><button id="filterClose" class="icon-button" type="button" aria-label="Close filters">×</button></div>
+      <label for="ageSelect">Your age</label>
+      <select id="ageSelect"><option value="all">Any age (14–19)</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option></select>
+      <span class="field-label">I want to see</span>
+      <div class="segmented" role="group" aria-label="Opportunity type"><button type="button" class="active" data-type="all">All</button><button type="button" data-type="scholarship">Scholarships</button><button type="button" data-type="internship">Internships</button></div>
+      <p class="filter-note">Every listing links to the organization that runs it. Check its page before applying.</p>
+    </aside>
+
+    <main id="feed" class="feed" aria-label="Opportunity feed"></main>
+
+    <nav class="bottom-nav" aria-label="Main navigation"><button id="feedTab" type="button" class="active" aria-current="page"><span class="nav-icon">▣</span>Explore</button><button id="savedTab" type="button"><span class="nav-icon">♡</span>Saved <span id="savedCount" class="saved-count" hidden>0</span></button><button id="aboutTab" type="button"><span class="nav-icon">ⓘ</span>About</button></nav>
+  </div>
+
+  <dialog id="detailsDialog" class="details-dialog"><div class="dialog-inner"><button id="dialogClose" class="dialog-close" type="button" aria-label="Close details">×</button><div id="dialogContent"></div></div></dialog>
+  <div id="liveStatus" class="sr-only" aria-live="polite"></div>
+</body>
+</html>
