@@ -39,9 +39,10 @@ test('Oakland open-job chat and feed use the same closing time',()=>{
 
 test('programs match correctly; rolling programs are not labeled with a fake deadline',()=>{
   const now=Date.parse('2026-12-06T20:00:00Z');
-  const entries=recommend(interpretRequest('open programs in Oakland'),{now});
-  assert.equal(entries[0]?.item.id,'oakland-zoo-teen-guides');
-  assert.equal(availabilityLabel(entries[0].item,now),'Rolling applications');
+  const entries=recommend(interpretRequest('open volunteer opportunities in Oakland'),{now});
+  assert.equal(entries.length,3);
+  const zoo=entries.find(x=>x.item.id==='oakland-zoo-teen-guides');
+  assert.equal(availabilityLabel(zoo.item,now),'Rolling applications');
 });
 
 test('every combined cover resolves to a local asset',async()=>{
@@ -58,7 +59,7 @@ test('open-only release has unique application links, provider assets, and binar
   const { createHash }=await import('node:crypto');
   const now=Date.parse('2026-12-06T21:00:00Z');
   const active=opportunities.filter(x=>Object.hasOwn(providerMedia,x.id)&&availability(x,now)==='open');
-  assert.deepEqual(['internship','job','scholarship','program'].map(type=>active.filter(i=>i.type===type).length),[2,3,1,3]);
+  assert.deepEqual(['internship','job','scholarship','program','camp','volunteer'].map(type=>active.filter(i=>i.type===type).length),[4,3,1,1,4,3]);
   assert.equal(new Set(active.map(x=>x.url)).size,active.length);
   const hashes=new Set();
   for(const item of active){

@@ -6,7 +6,7 @@ import { providerMedia } from './provider-media.js';
 const $ = id => document.getElementById(id);
 const feed = $('feed');
 const all = new Map(opportunities.map(item => [item.id,item]));
-const category = { internship:'Internship', job:'Job', scholarship:'Scholarship', program:'Program' };
+const category = { internship:'Internship', job:'Job', scholarship:'Scholarship', program:'Program', camp:'Camp / summer program', volunteer:'Volunteer' };
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function official(url) {
   if (!url) return '';

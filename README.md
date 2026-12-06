@@ -53,3 +53,18 @@ GPA sharing is opt-in, separate from Following, and only for an individually sel
 The beta release branch packages **static files only**. Run `npm run build` to build the exact release in `dist/`. Its catalog and Match Chat share one availability module. The release includes only confirmed open applications with original, uniquely assigned provider media. Rows from older cycles and duplicate application links do not ship. The private source spreadsheet and student details are not included. A date label is not proof that applications are still open: verify official sources before updating the structured status.
 
 The beta offers optional top-level Sites sign-in and ships no account or student data APIs, no GPA, no peer inbox, no counselor roles, and no sponsor tracking. The server-backed prototype can still be developed on the earlier `opportunity-scroll-refresh` branch. Do not publish that branch as the browse beta. The beta does not delete or migrate the existing production database. Re-enabling account features requires a separately scoped launch review.
+
+## Native Opportunity Scroll accounts
+
+The email-account candidate is separate from the open-listing beta and has not been published. Build it with `npm run build`. It serves the same open-only feed plus `/account.html`. Browsing requires no account. The Worker allowlists the public beta assets and serves only the new `/api/scroll-account/*` account endpoints; it does not run the older school-data, GPA, counselor, or inbox APIs. It does not collect grade, GPA, graduation year, birthday, or career interests when creating an account.
+
+**Flow:** enter an email → open a one-time email link → choose a password → sign in with email and password. A password reset goes through the same verified email and revokes existing sessions. Only password and session-token hashes are stored, and the cookie is Secure/HttpOnly. The app rate-limits account requests and never accepts ChatGPT credentials. The production account API fails closed until mail and origin settings are configured.
+
+Before launch, apply `drizzle/0006_scroll_email_accounts.sql` through the Sites migration workflow. Confirm the intended site uses public access so the hosting platform does not put a ChatGPT sign-in screen in front of the app. Configure:
+
+- `SCROLL_ACCOUNT_ORIGIN`: exact public HTTPS origin, with no path or trailing slash.
+- `SCROLL_RATE_SECRET`: a unique random secret of at least 32 characters.
+- `SCROLL_MAIL_API_KEY`: the Resend sending API credential.
+- `SCROLL_MAIL_FROM`: a verified sender on the configured domain.
+
+Validate on the hosted runtime with a controlled test address: receive the verification email, set a password, sign in again after reload, receive a reset email, reset the password, and sign out. The tests use a fake sender and do not send real emails.

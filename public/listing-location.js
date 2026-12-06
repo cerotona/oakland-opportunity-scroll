@@ -1,4 +1,11 @@
 const locations = new Map(Object.entries({
+  "stanford-stars-2027": {"label":"Stanford, CA","keys":["Stanford","Palo Alto"]},
+  "cee-rsi-2027": {"label":"Stanford, CA, or Cambridge, MA","keys":["Stanford","Palo Alto","Cambridge"]},
+  "stanford-tri-valley-2027": {"label":"Tri-Valley, CA","keys":["Tri-Valley","Pleasanton"]},
+  "stanford-precollegiate-2027": {"label":"Online","keys":["Remote"]},
+  "wild-summer-2027": {"label":"Sierra Nevada, CA","keys":["Sierra Nevada"]},
+  "opl-teen-volunteer": {"label":"Oakland, CA","keys":["Oakland"]},
+  "accfb-volunteer": {"label":"Oakland, CA","keys":["Oakland"]},
   'ymha-2027': {label:'California; in-person or virtual', keys:['California','Remote']},
   'oakland-zoo-teen-guides': {label:'Oakland',keys:['Oakland']},
   'ross-business-2027': {label:'Ann Arbor, Michigan',keys:['Ann Arbor','Michigan']},

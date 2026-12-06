@@ -1,0 +1,25 @@
+import { Miniflare } from 'miniflare';
+import { readFileSync,writeFileSync,unlinkSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { randomBytes,createHash } from 'node:crypto';
+const origin='https://scroll.test',token=randomBytes(32).toString('base64url'), digest=createHash('sha256').update(token).digest('hex'), path='dist/server/test-harness.mjs';
+const schema=readFileSync('email-accounts/schema.sql','utf8').split(';').map(s=>s.trim()).filter(Boolean);
+const worker=readFileSync('dist/server/index.js','utf8').replace('export default {','const testedWorker = {');
+writeFileSync(path,worker+`\nexport default {async fetch(req,env){if (new URL(req.url).pathname==='/__setup'){
+for(const s of ${JSON.stringify(schema)})await env.DB.prepare(s).run();
+await env.DB.prepare('INSERT INTO scroll_email_tokens VALUES (?,?,?,?)').bind('${digest}','student@example.test','signup',Date.now()+60000).run();return new Response('ready');} return testedWorker.fetch(req,env);}};`);
+const stop=setTimeout(()=>{unlinkSync(path);console.error('Smoke test timed out');process.exit(124)},18000);
+const mf=new Miniflare({modules:true,scriptPath:path,compatibilityDate:'2026-05-22',compatibilityFlags:['nodejs_compat'],d1Databases:{DB:'scroll-test-only'},bindings:{SCROLL_ACCOUNT_ORIGIN:origin,SCROLL_RATE_SECRET:'x'.repeat(32),SCROLL_MAIL_API_KEY:'unused-test-only',SCROLL_MAIL_FROM:'Demo <mail@example.test>'}});
+try{
+ await mf.ready;
+ async function call(route,body,cookie){const r=await mf.dispatchFetch(origin+route,{method:body?'POST':'GET',headers:{origin,'content-type':'application/json',...(cookie?{cookie}:{})},...(body?{body:JSON.stringify(body)}:{})});return {status:r.status,payload:await r.text(),headers:r.headers};}
+ assert.equal((await call('/__setup')).status,200);
+ const home=await call('/');assert.equal(home.status,200);assert.ok(!home.payload.includes('signin-with-chatgpt'));
+ assert.equal((await call('/api/inbox')).status,404);
+ const password='A local test passphrase';
+ const f=await call('/api/scroll-account/finish',{purpose:'signup',token,password});assert.equal(f.status,200,f.payload);
+ const l=await call('/api/scroll-account/login',{email:'student@example.test',password});assert.equal(l.status,200,l.payload);
+ const c=l.headers.get('set-cookie').split(';')[0];
+ assert.deepEqual(JSON.parse((await call('/api/scroll-account/session',null,c)).payload),{signedIn:true,email:'student@example.test'});
+ console.log('Worker and D1 verified; signup, sign-in and persisted session work.');
+}finally{clearTimeout(stop);await mf.dispose();unlinkSync(path);}

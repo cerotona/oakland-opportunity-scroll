@@ -30,4 +30,4 @@ await writeFile(join(dist,'match.html'),chat.replace('<body>','<body data-open-o
 await cp(join(dist,'index.html'),join(dist,'feed.html'));
 await mkdir(join(dist,'feed'),{recursive:true});
 await writeFile(join(dist,'feed','index.html'),'<!doctype html><meta charset="utf-8"><title>Opportunity Scroll</title><meta http-equiv="refresh" content="0;url=/feed.html"><a href="/feed.html">Open Opportunity Scroll</a>');
-console.log('Open-only release:',Object.fromEntries(['internship','job','scholarship','program'].map(type=>[type,selected.filter(item=>item.type===type).length])));
+console.log('Open-only release:',Object.fromEntries(['internship','job','scholarship','program','camp','volunteer'].map(type=>[type,selected.filter(item=>item.type===type).length])));

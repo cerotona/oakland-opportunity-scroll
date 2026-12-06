@@ -6,7 +6,7 @@ import { opportunityIds } from '../app/opportunity-ids.js';
 test('catalog entries are distinct, sourced, and shareable by teachers', () => {
   assert.equal(opportunities.length, new Set(opportunities.map(item => item.id)).size);
   assert.ok(opportunities.length >= 18);
-  assert.deepEqual(new Set(opportunities.map(item => item.type)), new Set(['scholarship', 'internship', 'job', 'program']));
+  assert.deepEqual(new Set(opportunities.map(item => item.type)), new Set(['scholarship', 'internship', 'job', 'program', 'camp', 'volunteer']));
   for (const item of opportunities) {
     assert.ok(/^https:\/\//.test(item.url), item.id);
     assert.ok(opportunityAttributes[item.id], item.id);

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Account · Opportunity Scroll</title>
+<link rel="stylesheet" href="./account.css"><script type="module" src="./account.js"></script>
+</head><body>
+<header><a href="./">← Opportunity Scroll</a></header>
+<main>
+<p class="eyebrow">OAKLAND OPPORTUNITY SCROLL</p>
+<h1 id="title">Your account</h1>
+<p id="intro">Use your email and a password. You can browse opportunities without signing in.</p>
+<nav aria-label="Account actions" id="modes">
+<button type="button" data-mode="login">Sign in</button><button type="button" data-mode="signup">Create account</button><button type="button" data-mode="reset">Forgot password?</button>
+</nav>
+<form id="accountForm">
+ <label id="emailRow">Email <input type="email" name="email" maxlength="254" autocomplete="email" required></label>
+ <label id="passwordRow">Password <input type="password" name="password" maxlength="512" autocomplete="current-password" required></label>
+ <p id="passwordHint" hidden>Use at least 15 characters. A passphrase works well.</p>
+ <button id="submit" type="submit">Sign in</button>
+</form>
+<button id="logout" type="button" hidden>Sign out</button>
+<p id="status" role="status" aria-live="polite"></p>
+<a id="back" href="./">Browse opportunities</a>
+</main>
+</body></html>

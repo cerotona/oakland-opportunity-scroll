@@ -12,7 +12,7 @@ const topicWords = {
   environment:/\b(environment\w*|climate|garden\w*|water|parks|outdoor\w*)\b/,
   sports:/\b(sport\w*|coaching|lifeguard\w*|swimming|recreation|fitness)\b/,
 };
-const types = {internship:'Internships', job:'Jobs', scholarship:'Scholarships', program:'Programs'};
+const types = {internship:'Internships', job:'Jobs', scholarship:'Scholarships', program:'Programs', camp:'Camps', volunteer:'Volunteer'};
 const cityNames = [...suggestedLocations.filter(c=>c!=='Remote'), 'SF'];
 export function interpretRequest(input, previous = {}) {
   const s = input.toLowerCase().replace(/[’‘]/g,"'");
@@ -21,7 +21,9 @@ export function interpretRequest(input, previous = {}) {
   if (/\binternships?\b/.test(s)) requestedTypes.push('internship');
   if (/\bjobs?\b/.test(s)) requestedTypes.push('job');
   if (/\bscholarships?\b/.test(s)) requestedTypes.push('scholarship');
-  if (/\bprograms?\b/.test(s)) requestedTypes.push('program');
+  if (/\bcamps?\b|\bsummer programs?\b/.test(s)) requestedTypes.push('camp');
+  if (/\bvolunteer(?:s|ing)?\b/.test(s)) requestedTypes.push('volunteer');
+  if (/\bprograms?\b/.test(s) && !requestedTypes.length) requestedTypes.push('program');
   if (requestedTypes.length) next.types=requestedTypes;
   if (/\b(?:any|all) (?:type|types|opportunities)\b/.test(s)) delete next.types;
   if (/\b(?:any (?:pay|compensation)|paid or unpaid|doesn't have to (?:be paid|pay))\b/.test(s)) delete next.pay;
@@ -46,7 +48,7 @@ export function interpretRequest(input, previous = {}) {
     }
   }
   if (/\b(?:include upcoming|any deadline|any time)\b/.test(s)) delete next.open;
-  else if (/\b(?:open now|accepting applications|still open|only open|open (?:jobs?|internships?|scholarships?|programs?))\b/.test(s)) next.open=true;
+  else if (/\b(?:open now|accepting applications|still open|only open|open (?:jobs?|internships?|scholarships?|programs?|camps?|volunteer))\b/.test(s)) next.open=true;
   return next;
 }
 const isPaid = item => item.type !== 'scholarship' && /\bpaid\b|\bstipend\b|\/hour|\/week/i.test(item.offer) && !/\bunpaid\b/i.test(item.offer);

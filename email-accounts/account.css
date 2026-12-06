@@ -1,0 +1,17 @@
+:root{color:#182e24;background:#edf5ef;font:16px/1.5 system-ui,sans-serif}
+body{margin:0}
+header{padding:20px max(18px,calc((100% - 550px)/2))}
+a{color:#165840;text-underline-offset:3px}
+main{box-sizing:border-box;width:min(550px,calc(100% - 28px));margin:16px auto 44px;background:white;border:1px solid #cedeD2;border-radius:20px;padding:clamp(19px,6vw,42px)}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.1;margin:6px 0 10px}
+.eyebrow{color:#526e5d;font-size:13px;font-weight:800;letter-spacing:.06em}
+#intro{color:#425d50}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}
+button,input{font:inherit}
+button{min-height:44px;padding:7px 12px;border-radius:8px;border:1px solid #adc5b4;background:#f5faf6;color:#194832;cursor:pointer}
+button[aria-pressed=true],#submit,#logout{background:#185b43;color:white}
+label{display:grid;gap:5px;font-weight:700;margin:13px 0}
+input{box-sizing:border-box;width:100%;min-height:46px;border-radius:8px;border:1px solid #889d91;padding:8px;color:#182e24}
+#status{min-height:24px;font-weight:600}
+:focus-visible{outline:3px solid #186844;outline-offset:2px}
+[hidden]{display:none!important}
