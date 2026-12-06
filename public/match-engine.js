@@ -1,3 +1,4 @@
+import { availability } from './availability.js';
 import { opportunities, opportunityAttributes } from './catalog.js';
 import { listingLocation, matchesLocation, suggestedLocations } from './listing-location.js';
 
@@ -11,9 +12,8 @@ const topicWords = {
   environment:/\b(environment\w*|climate|garden\w*|water|parks|outdoor\w*)\b/,
   sports:/\b(sport\w*|coaching|lifeguard\w*|swimming|recreation|fitness)\b/,
 };
-const types = {internship:'Internships', job:'Jobs', scholarship:'Scholarships'};
+const types = {internship:'Internships', job:'Jobs', scholarship:'Scholarships', program:'Programs'};
 const cityNames = [...suggestedLocations.filter(c=>c!=='Remote'), 'SF'];
-const deadlines = {'kaiser-kp-launch-2027':'2027-01-09T01:00:00Z','ucsf-ssrp-2027':'2027-02-13T08:00:00Z'};
 export function interpretRequest(input, previous = {}) {
   const s = input.toLowerCase().replace(/[’‘]/g,"'");
   const next = {...previous};
@@ -21,6 +21,7 @@ export function interpretRequest(input, previous = {}) {
   if (/\binternships?\b/.test(s)) requestedTypes.push('internship');
   if (/\bjobs?\b/.test(s)) requestedTypes.push('job');
   if (/\bscholarships?\b/.test(s)) requestedTypes.push('scholarship');
+  if (/\bprograms?\b/.test(s)) requestedTypes.push('program');
   if (requestedTypes.length) next.types=requestedTypes;
   if (/\b(?:any|all) (?:type|types|opportunities)\b/.test(s)) delete next.types;
   if (/\b(?:any (?:pay|compensation)|paid or unpaid|doesn't have to (?:be paid|pay))\b/.test(s)) delete next.pay;
@@ -45,11 +46,10 @@ export function interpretRequest(input, previous = {}) {
     }
   }
   if (/\b(?:include upcoming|any deadline|any time)\b/.test(s)) delete next.open;
-  else if (/\b(?:open now|accepting applications|still open|only open)\b/.test(s)) next.open=true;
+  else if (/\b(?:open now|accepting applications|still open|only open|open (?:jobs?|internships?|scholarships?|programs?))\b/.test(s)) next.open=true;
   return next;
 }
 const isPaid = item => item.type !== 'scholarship' && /\bpaid\b|\bstipend\b|\/hour|\/week/i.test(item.offer) && !/\bunpaid\b/i.test(item.offer);
-const availability = (item,now) => deadlines[item.id] && now>=Date.parse(deadlines[item.id]) ? 'closed' : /\bopens\b|\bupcoming\b/i.test(item.status) ? 'upcoming' : /applications open|\bapply by\b/i.test(item.status) ? 'open' : 'unknown';
 export function criteriaLabels(c) {
   return [
     c.types?.map(type=>types[type]).join(' or '), c.location, c.pay==='paid'?'Paid only':c.pay==='unpaid'?'Explicitly unpaid only':null,

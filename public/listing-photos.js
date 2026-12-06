@@ -17,6 +17,10 @@ export function listingPhotoHTML(id, path = (file) => './photos/'+file) {
 }
 
 const internshipArt = {
+  'ymha-2027':['mental-health.svg','Mental health mentorship illustration','Illustration: Opportunity Scroll'],
+  'oakland-zoo-teen-guides':['zoo-heron.webp','Heron on the Oakland Zoo program page','Photo: Oakland Zoo'],
+  'ross-business-2027':['business.svg','Business presentation illustration','Illustration: Opportunity Scroll'],
+
   'kaiser-kp-launch-2027': ['kaiser.png', 'Kaiser Permanente wordmark', 'Image: Kaiser Permanente'],
   'ucsf-ssrp-2027': ['ucsf.png', 'UCSF Summer Student Research Program logo', 'Image: UCSF'],
   'berkeley-lab-einr-2027': ['lab.svg', 'Laboratory illustration', 'Illustration: Opportunity Scroll'],

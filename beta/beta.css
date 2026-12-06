@@ -1,0 +1,19 @@
+:root{--beta-nav-height:68px;--beta-header-height:68px}
+.bottom-nav.beta-nav{justify-content:center;gap:10px;padding-inline:8px;overflow:hidden}
+.beta-nav button{flex:0 1 96px;min-width:82px;border-radius:10px}
+.beta-nav #matchOpen{background:var(--forest);color:white}
+.beta-nav span{font-size:18px;line-height:1}
+.beta-form{display:grid;gap:10px;margin:18px 0}
+.beta-form label{display:grid;gap:4px;color:var(--ink);font-weight:700}
+.beta-form input:not([type=checkbox]),.beta-form select{width:100%;min-height:44px;padding:8px;border:1px solid #a8baae;border-radius:8px;background:#fff;color:#202e29;font:inherit}
+.beta-form label.inline-check{display:flex;gap:10px;align-items:center;min-height:44px}
+.beta-form .secondary-action{justify-self:start}
+#directoryRows{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+#directoryRows li{border:1px solid #d8e4da;background:#f6f8f5;border-radius:10px;padding:12px;display:grid;gap:5px}
+#directoryRows small{color:#425d50}
+#directoryRows a,#directoryRows button{justify-self:start;color:var(--forest);text-decoration:underline;text-underline-offset:3px;font:inherit}
+#directoryRows button{padding:0;border:0;background:transparent}
+#directoryCount{font-size:14px}
+.feed .swipe-card .card-content{padding-bottom:20px}
+.beta-nav button:focus-visible,.swipe-controls button:focus-visible{outline:3px solid #369474}
+@media(max-width:650px){:root{--beta-header-height:62px}.beta-nav button{min-width:78px}}

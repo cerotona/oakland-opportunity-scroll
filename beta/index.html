@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f6ee">
+<meta name="description" content="Browse internships, jobs, scholarships, and programs for Oakland students. No account required.">
+<title>Oakland Opportunity Scroll</title>
+<link rel="icon" href="./favicon.svg">
+<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./neighborhood.css">
+<link rel="stylesheet" href="./beta.css">
+<script type="module" src="./beta.js"></script>
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar">
+  <a class="brand" href="./" aria-label="Oakland Opportunity Scroll home"><span class="brand-mark">O</span><span>Opportunity Scroll</span></a>
+  <div class="topbar-right"><span class="city-pill">Oakland · Browse beta</span><button class="profile-trigger" id="filterOpen" aria-haspopup="dialog">Filters</button></div>
+</header>
+<main id="feed" class="feed" tabindex="0" aria-label="Opportunity feed"></main>
+<div class="swipe-controls" id="swipeControls" hidden>
+  <button type="button" id="previousOpportunity" aria-label="Previous opportunity">↑</button>
+  <button type="button" id="nextOpportunity" aria-label="Next opportunity">↓</button>
+</div>
+<nav class="bottom-nav beta-nav" aria-label="Main navigation">
+  <button type="button" id="explore" class="active" aria-current="page"><span aria-hidden="true">▣</span> Explore</button>
+  <button type="button" id="matchOpen" aria-haspopup="dialog"><span aria-hidden="true">✦</span> Match Chat</button>
+  <button type="button" id="directoryOpen" aria-haspopup="dialog"><span aria-hidden="true">☷</span> Directory</button>
+</nav>
+</div>
+<dialog id="filterDialog" class="details-dialog" aria-labelledby="filterTitle">
+<div class="dialog-inner"><form method="dialog"><button class="dialog-close" aria-label="Close filters">×</button></form>
+<h2 id="filterTitle">Filter the feed</h2>
+<form id="filters" class="beta-form">
+<label>Location <input name="location" placeholder="Oakland, Berkeley, or Remote" maxlength="60" autocomplete="off"></label>
+<label>Category <select name="type"><option value="">All opportunities</option><option value="internship">Internships</option><option value="job">Jobs</option><option value="scholarship">Scholarships</option><option value="program">Programs</option></select></label>
+<label>Age <select name="age"><option value="">Any</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option></select></label>
+<label class="inline-check"><input name="open" type="checkbox"> Only confirmed open listings</label>
+<button type="submit" class="primary-action">Show results</button> <button type="button" class="secondary-action" id="resetFilters">Clear</button>
+</form></div>
+</dialog>
+<dialog id="detailsDialog" class="details-dialog" aria-label="Opportunity details"><div class="dialog-inner">
+<form method="dialog"><button class="dialog-close" aria-label="Close details">×</button></form><div id="details"></div>
+</div></dialog>
+<dialog id="matchDialog" class="match-dialog" aria-labelledby="matchTitle"><header><strong id="matchTitle">Match Chat</strong><form method="dialog"><button aria-label="Close Match Chat">×</button></form></header><iframe id="matchFrame" title="Opportunity matcher chat"></iframe></dialog>
+<dialog id="directoryDialog" class="details-dialog" aria-labelledby="directoryTitle"><div class="dialog-inner">
+<form method="dialog"><button class="dialog-close" aria-label="Close directory">×</button></form>
+<h2 id="directoryTitle">Oakland Tech directory</h2>
+<p>Every named entry from the spreadsheet, including older internships, jobs, and programs. Older or unverified entries aren’t advertised as open. Some entries appear in more than one row of the original sheet.</p>
+<label class="beta-form">Search the directory <input type="search" id="directoryQuery" maxlength="100" autocomplete="off"></label>
+<p id="directoryCount" aria-live="polite"></p><ul id="directoryRows"></ul>
+</div></dialog>
+<p id="liveStatus" class="sr-only" aria-live="polite"></p>
+</body></html>

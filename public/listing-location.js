@@ -1,4 +1,8 @@
 const locations = new Map(Object.entries({
+  'ymha-2027': {label:'California; in-person or virtual', keys:['California','Remote']},
+  'oakland-zoo-teen-guides': {label:'Oakland',keys:['Oakland']},
+  'ross-business-2027': {label:'Ann Arbor, Michigan',keys:['Ann Arbor','Michigan']},
+
   'ucsf-ssrp-2027': {label:'Oakland, San Francisco or Berkeley placement; required Oakland events', keys:['Oakland','San Francisco','Berkeley']},
   'berkeley-lab-einr-2027': {label:'Berkeley Lab or virtual, depending on the project', keys:['Berkeley','Remote']},
   'kaiser-kp-launch-2027': {label:'Northern California; site depends on placement',keys:['Northern California']},

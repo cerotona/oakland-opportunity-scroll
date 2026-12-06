@@ -172,3 +172,8 @@ button:focus-visible, a:focus-visible, select:focus-visible, .feed:focus-visible
   .feed .swipe-card .card-content{padding-block:12px}
   .feed .swipe-card .source-line{margin-top:4px}
 }
+
+@media(max-width:650px){
+  .bottom-nav .chat-nav{flex:0 0 78px;min-width:78px;margin-inline-start:5px;padding-inline:6px}
+  .bottom-nav>button:not(.chat-nav),.bottom-nav>.nav-link{flex:0 0 54px;min-width:54px}
+}
