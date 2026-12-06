@@ -1,5 +1,5 @@
 import { normalizeProfile, rankOpportunities } from './profile.js';
-import { opportunities, opportunityAttributes } from './catalog.js';
+import { opportunities, opportunityAttributes, opportunityRecognition } from './catalog.js';
 import { shouldWrapFeed } from './feed-loop.js';
 import { loanGuide } from './loan-guide.js';
 
@@ -66,7 +66,7 @@ function render(preserveScroll = false) {
     const steps = [{ id: "local", title: "Oakland", detail: "Your city" }, { id: "county", title: "Alameda County", detail: "Nearby opportunities" }, { id: "state", title: "California", detail: "Across your state" }, { id: "country", title: "Nationwide", detail: "Across the country" }];
     feed.innerHTML = `<section class="range-screen"><div class="range-panel"><p class="eyebrow">YOUR OPPORTUNITY RADIUS</p><h1>How far should we look?</h1><p>Move the crosshair to choose how far from Oakland your opportunities can be.</p><div class="range-control"><div class="range-rail" aria-hidden="true"><span class="range-rail-fill" style="height:${({ local: 0, county: 33, state: 66, country: 100 })[state.range]}%"></span><span class="range-crosshair" style="bottom:${({ local: 0, county: 33, state: 66, country: 100 })[state.range]}%">⌖</span></div><input class="range-slider" type="range" min="0" max="3" step="1" value="${["local", "county", "state", "country"].indexOf(state.range)}" aria-label="Choose opportunity search distance"><div class="range-options" role="group" aria-label="Opportunity search distance">${steps.map(step => `<button type="button" class="range-option ${state.range === step.id ? "selected" : ""}" data-range="${step.id}" aria-pressed="${state.range === step.id}"><span class="range-option-title">${step.title}</span><span class="range-option-detail">${step.detail}</span></button>`).join("")}</div></div><div class="range-current"><span>Showing opportunities within</span><strong>${steps.find(step => step.id === state.range).title}</strong></div><button class="range-done" type="button" id="rangeDone">Show my opportunities <span>→</span></button></div></section>`;
   } else if (state.tab === "about") {
-    feed.innerHTML = `<section class="about-card"><div class="about-inner"><p class="eyebrow">ABOUT THE SCROLL</p><h1>Big opportunities. One swipe away.</h1><p>Built for Oakland youth ages 14–19. We collect scholarship, internship, and job leads in one place and link you to the organization that runs each one. The Student Loans section explains borrowing and links to Federal Student Aid.</p><p>Listings were checked on Dec 1, 2026. Openings, deadlines, and eligibility can change. Always confirm on the official source before applying. Loan rules and rates can change too; check the current terms before borrowing.</p><p>Your profile, saved cards, inbox, writing drafts, and application tracker belong to your signed-in student account. Student conversations require accepted connection requests and are not monitored live. Teachers can send catalog listings when you share your teacher code; they do not see your profile or inbox. The writing guide uses only your words and does not submit applications.</p><a href="#feed" id="backToFeed">Explore opportunities</a></div></section>`;
+    feed.innerHTML = `<section class="about-card"><div class="about-inner"><p class="eyebrow">ABOUT THE SCROLL</p><h1>Big opportunities. One swipe away.</h1><p>Built for Oakland youth ages 14–19. We collect scholarship, internship, and job leads in one place and link you to the organization that runs each one. The Student Loans section explains borrowing and links to Federal Student Aid.</p><p>Listings were checked on Dec 1, 2026. Openings, deadlines, and eligibility can change. Always confirm on the official source before applying. Loan rules and rates can change too; check the current terms before borrowing.</p><p>Your profile, saved cards, inbox, writing drafts, and application tracker belong to your signed-in student account. Student conversations require accepted connection requests and are not monitored live. Counselors can see the age, grade, Oakland residency, and selected interests only when you choose to share them in a listing inquiry; GPA and email are not included. The writing guide uses only your words and does not submit applications.</p><a href="#feed" id="backToFeed">Explore opportunities</a></div></section>`;
   } else if (state.tab === "feed" && state.type === "loan") {
     feed.innerHTML = loanGuide.map(loanCardHTML).join('');
   } else if (!items.length) {
@@ -86,7 +86,8 @@ function render(preserveScroll = false) {
 function showDetails(id) {
   const item = opportunities.find(value => value.id === id);
   if (!item) return;
-  document.getElementById("dialogContent").innerHTML = `<span class="dialog-tag">${item.type === "scholarship" ? "SCHOLARSHIP" : item.type === "job" ? "JOB" : "INTERNSHIP"}</span><h2>${escapeHTML(item.title)}</h2><p><strong>${escapeHTML(item.organization)}</strong> · ${escapeHTML(item.ageLabel)}</p><h3>What it is</h3><p>${escapeHTML(item.summary)}</p><h3>Who can apply</h3><p>${escapeHTML(item.eligibility)}</p><h3>Your next step</h3><p>${escapeHTML(item.nextStep)}</p><a class="primary-action" href="${item.url}" target="_blank" rel="noopener noreferrer">Open official source</a><p class="source-line">Checked ${item.checked}. Confirm current details with the organization.</p>`;
+  const recognition = opportunityRecognition[item.id] || [];
+  document.getElementById("dialogContent").innerHTML = `<span class="dialog-tag">${item.type === "scholarship" ? "SCHOLARSHIP" : item.type === "job" ? "JOB" : "INTERNSHIP"}</span><h2>${escapeHTML(item.title)}</h2><p><strong>${escapeHTML(item.organization)}</strong> · ${escapeHTML(item.ageLabel)}</p><h3>What it is</h3><p>${escapeHTML(item.summary)}</p><h3>Who can apply</h3><p>${escapeHTML(item.eligibility)}</p><h3>Your next step</h3><p>${escapeHTML(item.nextStep)}</p><h3>Published coverage & recognition</h3>${recognition.length ? recognition.map(entry => `<p class="dialog-recognition"><a href="${entry.url}" target="_blank" rel="noopener noreferrer">${escapeHTML(entry.label)} ↗</a><small>${escapeHTML(entry.detail)}</small></p>`).join('') : '<p>No verified coverage or recognition is recorded in the catalog.</p>'}<a class="primary-action" href="${item.url}" target="_blank" rel="noopener noreferrer">Open official source</a><p class="source-line">Checked ${item.checked}. Confirm current details with the organization.</p><form id="opportunityInquiryForm" class="opportunity-inquiry-form" data-opportunity-id="${escapeHTML(item.id)}"><h3>Ask a school counselor</h3><p>Send a private message about this listing. Enter the counselor code they shared with you.</p><label>Counselor code<input name="counselorCode" required maxlength="13" minlength="13" autocapitalize="characters" autocomplete="off" placeholder="C + 12 characters"></label><label>Your message<textarea name="message" required maxlength="1000" rows="4" placeholder="What would you like help understanding?"></textarea></label><label class="consent-line"><input name="shareProfile" type="checkbox" required><span>I agree to share my age, grade, Oakland residency, and selected interests with this counselor for this inquiry. My GPA and email will not be shared.</span></label><button class="primary-action" type="submit">Send inquiry</button><p id="inquiryStatus" role="status"></p></form>`;
   dialog.showModal();
 }
 function setTab(tab) { state.tab = tab; render(); }
@@ -103,6 +104,23 @@ document.getElementById("filterToggle").addEventListener("click", () => toggleFi
 document.getElementById("filterClose").addEventListener("click", () => toggleFilters(false));
 document.getElementById("dialogClose").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+document.getElementById("dialogContent").addEventListener("submit", async event => {
+  if (event.target.id !== "opportunityInquiryForm") return;
+  event.preventDefault();
+  const form = event.target;
+  const data = new FormData(form);
+  const status = form.querySelector('#inquiryStatus');
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true; status.textContent = 'Sending…';
+  try {
+    const response = await fetch('/api/opportunity-inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ counselorCode: String(data.get('counselorCode')).trim(), message: String(data.get('message')).trim(), shareProfile: data.has('shareProfile'), opportunityId: form.dataset.opportunityId }) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Could not send your inquiry');
+    status.textContent = 'Sent to your counselor. They can review it in their counselor desk.';
+    form.reset();
+  } catch (error) { status.textContent = error.message; }
+  finally { button.disabled = false; }
+});
 feed.addEventListener("click", event => {
   const rangeButton = event.target.closest("[data-range]"); if (rangeButton) { state.range = rangeButton.dataset.range; try { localStorage.setItem(rangeKey, state.range); } catch {} render(); return; }
   if (event.target.closest("#rangeDone")) { setTab("feed"); return; }

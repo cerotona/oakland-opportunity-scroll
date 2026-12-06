@@ -19,8 +19,20 @@ export const appUsers = sqliteTable("app_users", {
   displayName: text("display_name").notNull(),
   shareCode: text("share_code").unique(),
   peerCode: text("peer_code").unique(),
+  counselorCode: text("counselor_code").unique(),
   createdAt: text("created_at").notNull(),
 });
+
+export const opportunityInquiries = sqliteTable("opportunity_inquiries", {
+  id: text("id").primaryKey(),
+  counselorUserId: text("counselor_user_id").notNull(),
+  studentUserId: text("student_user_id").notNull(),
+  opportunityId: text("opportunity_id").notNull(),
+  message: text("message").notNull(),
+  profileSnapshotJson: text("profile_snapshot_json").notNull(),
+  status: text("status").notNull().default("new"),
+  createdAt: text("created_at").notNull(),
+}, table => [index("opportunity_inquiries_counselor_created_idx").on(table.counselorUserId, table.createdAt)]);
 
 export const recommendations = sqliteTable("recommendations", {
   id: text("id").primaryKey(),

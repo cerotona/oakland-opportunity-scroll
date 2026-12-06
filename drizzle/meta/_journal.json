@@ -36,6 +36,13 @@
       "when": 1796161177322,
       "tag": "0004_jittery_yellowjacket",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796592916026,
+      "tag": "0005_opportunity_inquiries",
+      "breakpoints": true
     }
   ]
 }

@@ -9,9 +9,10 @@
 <body>
   <header class="teacher-header"><a href="/feed.html" class="brand">O<span>✳</span> <strong>OPPORTUNITY SCROLL</strong></a><a href="/signout-with-chatgpt?return_to=%2Ffeed.html" target="_top">Sign out</a></header>
   <main class="teacher-main">
-    <p class="eyebrow">TEACHER DESK</p><h1>Put an opportunity in their hands.</h1><p class="intro">Ask a student to share their private code. Choose a catalog listing, add an optional note, and send it to their “For you” tab. You won’t see their age, grades, GPA, or saved cards.</p>
+    <p class="eyebrow">COUNSELOR DESK</p><h1>Connect students with opportunities.</h1><p class="intro">Send students listings, review their opportunity questions, and see the student details they explicitly choose to share. GPA and email are never included in inquiry summaries.</p>
     <div id="loading" role="status">Loading your account…</div>
     <section id="teacherContent" hidden>
+      <section class="panel counselor-code-panel"><div><p class="eyebrow">YOUR COUNSELOR CODE</p><h2 id="counselorCode">Loading…</h2><p>Share this code with students so they can send you a question from an opportunity card.</p></div><button id="copyCounselorCode" class="send-button" type="button">Copy code</button></section>
       <div class="teacher-grid">
         <form id="sendForm" class="panel">
           <h2>Send a recommendation</h2>
@@ -24,6 +25,8 @@
         <aside class="panel info-panel"><p class="eyebrow">HOW IT WORKS</p><h2>A direct handoff.</h2><ol><li>The student creates an account and completes their profile.</li><li>They give you their code from “My profile.”</li><li>You send a scholarship, internship, or job from this catalog.</li><li>It appears in their feed and “For you” tab.</li></ol><p>Teacher accounts are self-declared. Share codes only with people you trust; students can delete their account and recommendations.</p></aside>
       </div>
       <section class="panel sent-panel"><h2>Recently sent</h2><div id="sentList"></div></section>
+      <section class="panel inquiries-panel"><div class="catalog-heading"><div><p class="eyebrow">STUDENT MESSAGES</p><h2>Opportunity inquiries</h2><p>Each summary includes the listing, student message, and the age, grade, Oakland residency, and interests the student consented to share.</p></div><button id="refreshInquiries" class="review-inquiry" type="button">Refresh</button></div><div id="inquiryList" class="inquiry-list" aria-live="polite"></div></section>
+      <section class="panel catalog-panel"><div class="catalog-heading"><div><p class="eyebrow">FULL APP CATALOG</p><h2>Opportunity library</h2><p>Review the same scholarships, internships, and jobs students see, with eligibility, benefits, next steps, and official sources.</p></div></div><div class="catalog-tools"><label for="catalogSearch">Find a listing<input id="catalogSearch" type="search" placeholder="Title, organization, or field"></label><label for="catalogType">Type<select id="catalogType"><option value="all">All types</option><option value="scholarship">Scholarships</option><option value="internship">Internships</option><option value="job">Jobs</option></select></label></div><p class="catalog-note">Published coverage and recognition appear only when verified and linked to a source. Coverage is distinguished from awards; missing entries mean none have been recorded in this catalog.</p><div id="opportunityLibrary" class="opportunity-library"></div></section>
       <button id="deleteAccount" class="delete-button" type="button">Delete my teacher account</button>
     </section>
   </main>

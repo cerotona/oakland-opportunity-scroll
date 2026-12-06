@@ -1,4 +1,8 @@
 const checked = "Dec 1, 2026";
+export const opportunityRecognition = {
+  "oakland-promise-2027": [{ label: "KTVU coverage: Oakland Promise marks 10 years", url: "https://www.ktvu.com/news/oakland-promise-celebrates-decade-changing-young-lives", detail: "Published coverage of the organization and its scholarship recipients · 2026" }],
+  "yep": [{ label: "White House feature: youth employment", url: "https://obamawhitehouse.archives.gov/blog/2013/06/06/crowdfunding-solar-power-and-youth-employment", detail: "Published feature describing Youth Employment Partnership · 2013" }],
+};
 export const opportunities = [
   {
     id: "oakland-promise-2027", type: "scholarship", title: "Oakland Promise Scholarship", organization: "Oakland Promise", ages: [16, 17, 18, 19], ageLabel: "Class of 2027", status: "Applications open", offer: "College funding", art: "$", accent: "#d7fa4b", bg: "#253843", glow: "#718b64", summary: "Graduating from an Oakland public or charter school in 2027? This scholarship can help pay for college or career training.", eligibility: "For eligible 2026–27 graduates of Oakland district or charter high schools. The program lists GPA, financial need, and postsecondary enrollment requirements. Review the official page for the full criteria.", nextStep: "Open the official application, register, and check its current deadline. The source page contains conflicting deadline dates, so confirm the date with Oakland Promise before you rely on it.", url: "https://scholarships.oaklandpromise.org/prog/class_of_2027_-_oakland_promise_scholarship_application/", source: "Official application portal", checked

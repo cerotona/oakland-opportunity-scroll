@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getChatGPTUser } from "../../chatgpt-auth";
 import { getDb } from "../../../db";
-import { appUsers, applicationTracker, recommendations, studentProfiles, writingDrafts } from "../../../db/schema";
+import { appUsers, applicationTracker, opportunityInquiries, recommendations, studentProfiles, writingDrafts } from "../../../db/schema";
 import { clearStudentInbox } from "../../inbox/data";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +23,7 @@ function newShareCode() {
   const bytes = crypto.getRandomValues(new Uint8Array(12));
   return [...bytes].map(byte => alphabet[byte % alphabet.length]).join("");
 }
+function newCounselorCode() { return `C${newShareCode()}`; }
 
 export async function GET() {
   const user = await getChatGPTUser();
@@ -36,7 +37,11 @@ export async function GET() {
       account = await db.select().from(appUsers).where(eq(appUsers.userId, user.userId)).get();
     }
   }
-  return NextResponse.json({ account: account ? { role: account.role, displayName: account.displayName, shareCode: account.role === "student" ? account.shareCode : null } : null }, { headers: { "Cache-Control": "no-store" } });
+  if (account?.role === "teacher" && !account.counselorCode) {
+    await db.update(appUsers).set({ counselorCode: newCounselorCode() }).where(eq(appUsers.userId, user.userId)).run();
+    account = await db.select().from(appUsers).where(eq(appUsers.userId, user.userId)).get();
+  }
+  return NextResponse.json({ account: account ? { role: account.role, displayName: account.displayName, shareCode: account.role === "student" ? account.shareCode : null, counselorCode: account.role === "teacher" ? account.counselorCode : null } : null }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: NextRequest) {
@@ -54,9 +59,9 @@ export async function POST(request: NextRequest) {
   if (existing) return NextResponse.json({ error: "An account already exists" }, { status: 409 });
   const oldProfile = await db.select({ userId: studentProfiles.userId }).from(studentProfiles).where(eq(studentProfiles.userId, user.userId)).get();
   if (oldProfile && parsed.data.role !== "student") return NextResponse.json({ error: "This sign-in already has a student profile" }, { status: 409 });
-  const account = { userId: user.userId, role: parsed.data.role, displayName: parsed.data.role === "teacher" ? parsed.data.displayName! : "Student", shareCode: parsed.data.role === "student" ? newShareCode() : null, createdAt: new Date().toISOString() };
+  const account = { userId: user.userId, role: parsed.data.role, displayName: parsed.data.role === "teacher" ? parsed.data.displayName! : "Student", shareCode: parsed.data.role === "student" ? newShareCode() : null, counselorCode: parsed.data.role === "teacher" ? newCounselorCode() : null, createdAt: new Date().toISOString() };
   await db.insert(appUsers).values(account);
-  return NextResponse.json({ account: { role: account.role, displayName: account.displayName, shareCode: account.shareCode } }, { status: 201 });
+  return NextResponse.json({ account: { role: account.role, displayName: account.displayName, shareCode: account.shareCode, counselorCode: account.counselorCode } }, { status: 201 });
 }
 
 export async function DELETE(request: NextRequest) {
@@ -68,11 +73,13 @@ export async function DELETE(request: NextRequest) {
   if (!account) return NextResponse.json({ ok: true });
   if (account.role === "student") {
     await clearStudentInbox(db, user.userId);
+    await db.delete(opportunityInquiries).where(eq(opportunityInquiries.studentUserId, user.userId));
     await db.delete(writingDrafts).where(eq(writingDrafts.userId, user.userId));
     await db.delete(applicationTracker).where(eq(applicationTracker.userId, user.userId));
     await db.delete(recommendations).where(eq(recommendations.studentUserId, user.userId));
     await db.delete(studentProfiles).where(eq(studentProfiles.userId, user.userId));
   } else {
+    await db.delete(opportunityInquiries).where(eq(opportunityInquiries.counselorUserId, user.userId));
     await db.delete(recommendations).where(eq(recommendations.teacherUserId, user.userId));
   }
   await db.delete(appUsers).where(eq(appUsers.userId, user.userId));
