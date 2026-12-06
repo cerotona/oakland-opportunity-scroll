@@ -4,9 +4,11 @@ import { shouldWrapFeed } from './feed-loop.js';
 import { loanGuide } from './loan-guide.js';
 
 const storageKey = "oakland-opportunity-saved-v1";
-const initialTab = location.hash === "#for-you" ? "shared" : location.hash === "#saved" ? "saved" : "feed";
+const initialTab = location.hash === "#following" ? "following" : location.hash === "#range" ? "range" : location.hash === "#saved" ? "saved" : "feed";
 const initialType = location.hash === "#loans" ? "loan" : "all";
-const state = { age: "all", type: initialType, tab: initialTab, saved: new Set(), profile: null, account: null, recommendations: [] };
+const rangeKey = "oakland-opportunity-range-v1";
+const savedRange = (() => { try { return localStorage.getItem(rangeKey) || "county"; } catch { return "county"; } })();
+const state = { age: "all", type: initialType, tab: initialTab, range: ["local", "county", "state", "country"].includes(savedRange) ? savedRange : "county", saved: new Set(), profile: null, account: null, recommendations: [] };
 const feed = document.getElementById("feed");
 const statusRegion = document.getElementById("liveStatus");
 const dialog = document.getElementById("detailsDialog");
@@ -28,7 +30,9 @@ function filteredOpportunities() {
   const sharedIds = new Set(state.recommendations.map(item => item.opportunityId));
   const prioritized = state.tab === "feed" ? [...ordered].sort((a, b) => Number(sharedIds.has(b.id)) - Number(sharedIds.has(a.id))) : ordered;
   const categoryMatches = item => state.type === "all" || (state.type === "loan" && state.tab !== "feed") || item.type === state.type;
-  return prioritized.filter(item => (state.age === "all" || item.ages.includes(Number(state.age))) && categoryMatches(item) && (state.tab !== "saved" || state.saved.has(item.id)) && (state.tab !== "shared" || sharedIds.has(item.id)));
+  const scopeRank = { local: 0, county: 1, state: 2, country: 3 };
+  const itemScope = item => item.scope || (item.oaklandOnly ? "local" : item.id === "calkids" ? "state" : ["ebmud", "rising-sun", "new-door", "trybe", "east-bay-parks-jobs"].includes(item.id) ? "county" : "country");
+  return prioritized.filter(item => (state.age === "all" || item.ages.includes(Number(state.age))) && categoryMatches(item) && (state.tab !== "saved" || state.saved.has(item.id)) && state.tab !== "following" && (state.tab === "range" ? scopeRank[itemScope(item)] <= scopeRank[state.range] : state.tab !== "feed" || scopeRank[itemScope(item)] <= scopeRank[state.range]));
 }
 function loanCardHTML(item, index) {
   return `<article class="card loan-card" style="--accent:${item.accent};--bg:${item.bg};--glow:${item.glow}" aria-label="${escapeHTML(item.title)}">
@@ -50,7 +54,7 @@ function cardHTML(item, index, allItems) {
       <h1>${escapeHTML(item.title)}</h1><div class="org">${escapeHTML(item.organization)}</div><p class="summary">${escapeHTML(item.summary)}</p>
       ${item.matchReason ? `<div class="match-reason">Suggested because: ${escapeHTML(item.matchReason)}</div>` : ""}
       <div class="facts"><span class="fact"><b>WHO</b> ${escapeHTML(item.ageLabel)}</span><span class="fact"><b>WHAT</b> ${escapeHTML(item.offer)}</span></div>
-      <div class="actions"><button class="primary-action details-action" type="button" data-id="${item.id}">See details</button><a class="secondary-action" href="${item.url}" target="_blank" rel="noopener noreferrer" aria-label="Open official source for ${escapeHTML(item.title)}">Official source</a><button class="save-action" type="button" data-id="${item.id}" aria-pressed="${saved}" aria-label="${saved ? "Remove from" : "Add to"} saved opportunities">${saved ? "♥ Saved" : "♡ Save"}</button></div>
+      <div class="actions"><button class="primary-action details-action" type="button" data-id="${item.id}">See details</button><a class="secondary-action" href="${item.url}" target="_blank" rel="noopener noreferrer" aria-label="Open official source for ${escapeHTML(item.title)}">Official source</a><button class="save-action like-action" type="button" data-id="${item.id}" aria-pressed="${saved}" aria-label="${saved ? "Unlike" : "Like"} and save this opportunity">${saved ? "♥ Liked" : "♡ Like"}</button><button class="save-action share-action" type="button" data-id="${item.id}" data-title="${escapeHTML(item.title)}" aria-label="Share ${escapeHTML(item.title)}">↗ Share</button></div>
       <div class="next-actions"><a href="/writer.html?opportunity=${encodeURIComponent(item.id)}">Write a draft</a><a href="/tracker.html?opportunity=${encodeURIComponent(item.id)}">Track this</a></div>
       <div class="source-line">Source: <a href="${item.url}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.source)}</a> · Checked ${item.checked}</div>
     </div>${index === 0 ? '<div class="scroll-cue" aria-hidden="true">SCROLL TO EXPLORE ↓</div>' : index === allItems.length - 1 && allItems.length > 1 ? '<button class="loop-cue" type="button">Back to first opportunity</button>' : ""}</article>`;
@@ -58,20 +62,22 @@ function cardHTML(item, index, allItems) {
 function render(preserveScroll = false) {
   const previousScroll = feed.scrollTop;
   const items = filteredOpportunities();
-  if (state.tab === "about") {
+  if (state.tab === "range") {
+    const steps = [{ id: "local", title: "Oakland", detail: "Your city" }, { id: "county", title: "Alameda County", detail: "Nearby opportunities" }, { id: "state", title: "California", detail: "Across your state" }, { id: "country", title: "Nationwide", detail: "Across the country" }];
+    feed.innerHTML = `<section class="range-screen"><div class="range-panel"><p class="eyebrow">YOUR OPPORTUNITY RADIUS</p><h1>How far should we look?</h1><p>Move the crosshair to choose how far from Oakland your opportunities can be.</p><div class="range-control"><div class="range-rail" aria-hidden="true"><span class="range-rail-fill" style="height:${({ local: 0, county: 33, state: 66, country: 100 })[state.range]}%"></span><span class="range-crosshair" style="bottom:${({ local: 0, county: 33, state: 66, country: 100 })[state.range]}%">⌖</span></div><input class="range-slider" type="range" min="0" max="3" step="1" value="${["local", "county", "state", "country"].indexOf(state.range)}" aria-label="Choose opportunity search distance"><div class="range-options" role="group" aria-label="Opportunity search distance">${steps.map(step => `<button type="button" class="range-option ${state.range === step.id ? "selected" : ""}" data-range="${step.id}" aria-pressed="${state.range === step.id}"><span class="range-option-title">${step.title}</span><span class="range-option-detail">${step.detail}</span></button>`).join("")}</div></div><div class="range-current"><span>Showing opportunities within</span><strong>${steps.find(step => step.id === state.range).title}</strong></div><button class="range-done" type="button" id="rangeDone">Show my opportunities <span>→</span></button></div></section>`;
+  } else if (state.tab === "about") {
     feed.innerHTML = `<section class="about-card"><div class="about-inner"><p class="eyebrow">ABOUT THE SCROLL</p><h1>Big opportunities. One swipe away.</h1><p>Built for Oakland youth ages 14–19. We collect scholarship, internship, and job leads in one place and link you to the organization that runs each one. The Student Loans section explains borrowing and links to Federal Student Aid.</p><p>Listings were checked on Dec 1, 2026. Openings, deadlines, and eligibility can change. Always confirm on the official source before applying. Loan rules and rates can change too; check the current terms before borrowing.</p><p>Your profile, saved cards, inbox, writing drafts, and application tracker belong to your signed-in student account. Student conversations require accepted connection requests and are not monitored live. Teachers can send catalog listings when you share your teacher code; they do not see your profile or inbox. The writing guide uses only your words and does not submit applications.</p><a href="#feed" id="backToFeed">Explore opportunities</a></div></section>`;
   } else if (state.tab === "feed" && state.type === "loan") {
     feed.innerHTML = loanGuide.map(loanCardHTML).join('');
   } else if (!items.length) {
-    feed.innerHTML = `<section class="empty"><div class="empty-inner"><div class="empty-symbol" aria-hidden="true">✳</div><h1>${state.tab === "saved" ? "Nothing saved yet." : state.tab === "shared" ? "Nothing from teachers yet." : "No matches yet."}</h1><p>${state.tab === "saved" ? "Tap Save on a card to keep it in your account." : state.tab === "shared" ? "Share your code with a trusted teacher to get recommendations here." : "Try another age or opportunity type."}</p><button id="emptyAction" type="button">${state.tab === "saved" || state.tab === "shared" ? "Explore opportunities" : "Clear filters"}</button></div></section>`;
+    feed.innerHTML = `<section class="empty"><div class="empty-inner"><div class="empty-symbol" aria-hidden="true">✳</div><h1>${state.tab === "saved" ? "Nothing saved yet." : state.tab === "following" ? "Your counselor feed starts here." : "No matches yet."}</h1><p>${state.tab === "saved" ? "Tap Like on a card to keep it in your saved opportunities." : state.tab === "following" ? "School counselor accounts you follow will share opportunities here. Counselor profiles and following are coming soon." : "Try another age or opportunity type, or widen your search range."}</p><button id="emptyAction" type="button">${state.tab === "saved" || state.tab === "following" ? "Explore opportunities" : "Clear filters"}</button></div></section>`;
   } else { feed.innerHTML = items.map((item, index) => cardHTML(item, index, items)).join(""); }
   feed.scrollTop = preserveScroll ? previousScroll : 0;
   document.getElementById("savedCount").textContent = state.saved.size;
   document.getElementById("savedCount").hidden = state.saved.size === 0;
-  document.getElementById("sharedCount").textContent = new Set(state.recommendations.map(item => item.opportunityId)).size;
-  document.getElementById("sharedCount").hidden = state.recommendations.length === 0;
+  document.getElementById("rangeBadge").textContent = ({ local: "Oakland", county: "Alameda", state: "California", country: "US" })[state.range];
   document.querySelectorAll(".segmented button[data-type]").forEach(button => button.classList.toggle("active", button.dataset.type === state.type));
-  for (const [id, tab] of [["feedTab", "feed"], ["sharedTab", "shared"], ["savedTab", "saved"], ["aboutTab", "about"]]) {
+  for (const [id, tab] of [["forYouTopTab", "feed"], ["followingTopTab", "following"], ["rangeTopTab", "range"], ["savedTab", "saved"], ["aboutTab", "about"]]) {
     const button = document.getElementById(id);
     button.classList.toggle("active", state.tab === tab);
     if (state.tab === tab) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current");
@@ -84,8 +90,9 @@ function showDetails(id) {
   dialog.showModal();
 }
 function setTab(tab) { state.tab = tab; render(); }
-document.getElementById("feedTab").addEventListener("click", () => setTab("feed"));
-document.getElementById("sharedTab").addEventListener("click", () => setTab("shared"));
+document.getElementById("forYouTopTab").addEventListener("click", () => setTab("feed"));
+document.getElementById("followingTopTab").addEventListener("click", () => setTab("following"));
+document.getElementById("rangeTopTab").addEventListener("click", () => setTab("range"));
 document.getElementById("savedTab").addEventListener("click", () => setTab("saved"));
 document.getElementById("aboutTab").addEventListener("click", () => { setTab("about"); toggleFilters(false); });
 document.getElementById("ageSelect").addEventListener("change", event => { state.age = event.target.value; state.tab = "feed"; render(); });
@@ -97,12 +104,16 @@ document.getElementById("filterClose").addEventListener("click", () => toggleFil
 document.getElementById("dialogClose").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
 feed.addEventListener("click", event => {
+  const rangeButton = event.target.closest("[data-range]"); if (rangeButton) { state.range = rangeButton.dataset.range; try { localStorage.setItem(rangeKey, state.range); } catch {} render(); return; }
+  if (event.target.closest("#rangeDone")) { setTab("feed"); return; }
   const details = event.target.closest(".details-action"); if (details) { showDetails(details.dataset.id); return; }
-  const save = event.target.closest(".save-action"); if (save) { const id = save.dataset.id; const wasSaved = state.saved.has(id); if (wasSaved) state.saved.delete(id); else state.saved.add(id); statusRegion.textContent = wasSaved ? "Opportunity removed from saved" : "Opportunity saved"; render(true); persistProfile().catch(() => { if (wasSaved) state.saved.add(id); else state.saved.delete(id); render(true); statusRegion.textContent = "Could not save. Please try again."; }); return; }
+  const share = event.target.closest(".share-action"); if (share) { const url = `${location.origin}/feed.html#${encodeURIComponent(share.dataset.id)}`; const data = { title: share.dataset.title, text: `Take a look at ${share.dataset.title}`, url }; if (navigator.share) navigator.share(data).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { statusRegion.textContent = "Opportunity link copied"; }).catch(() => { statusRegion.textContent = url; }); else statusRegion.textContent = url; return; }
+  const save = event.target.closest(".save-action"); if (save) { const id = save.dataset.id; const wasSaved = state.saved.has(id); if (wasSaved) state.saved.delete(id); else state.saved.add(id); statusRegion.textContent = wasSaved ? "Opportunity removed from saved" : "Opportunity liked and saved"; render(true); persistProfile().catch(() => { if (wasSaved) state.saved.add(id); else state.saved.delete(id); render(true); statusRegion.textContent = "Could not save. Please try again."; }); return; }
   if (event.target.closest(".loop-cue")) { loopToStart(); return; }
-  if (event.target.closest("#emptyAction")) { if (state.tab === "saved" || state.tab === "shared") state.tab = "feed"; else { state.age = "all"; state.type = "all"; document.getElementById("ageSelect").value = "all"; document.querySelectorAll(".segmented button").forEach(value => value.classList.toggle("active", value.dataset.type === "all")); } render(); }
+  if (event.target.closest("#emptyAction")) { if (state.tab === "saved" || state.tab === "following") state.tab = "feed"; else { state.age = "all"; state.type = "all"; state.range = "country"; document.getElementById("ageSelect").value = "all"; document.querySelectorAll(".segmented button").forEach(value => value.classList.toggle("active", value.dataset.type === "all")); } render(); }
   if (event.target.closest("#backToFeed")) { event.preventDefault(); setTab("feed"); }
 });
+feed.addEventListener("input", event => { if (event.target.matches(".range-slider")) { state.range = ["local", "county", "state", "country"][Number(event.target.value)]; try { localStorage.setItem(rangeKey, state.range); } catch {} render(); } });
 const gate = document.getElementById('profileGate');
 const profileForm = document.getElementById('profileForm');
 const rolePanel = document.getElementById('rolePanel');
