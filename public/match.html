@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Find my fit | Opportunity Scroll</title>
+<link rel="stylesheet" href="./match.css">
+<script type="module" src="./match-ui.js"></script>
+</head>
+<body>
+<header class="match-header"><a href="./feed.html">Opportunity Scroll</a><button id="resetMatch" type="button">Start over</button></header>
+<main class="match-page">
+<h1>Find my fit</h1>
+<p class="match-intro">Tell me what you’re looking for. I’ll shortlist up to three listings and explain each grade.</p>
+<div class="examples" aria-label="Example searches">
+<button type="button" data-example="Paid health internships in Oakland for a 17-year-old">Paid health internships in Oakland</button>
+<button type="button" data-example="Remote science internships">Remote science internships</button>
+<button type="button" data-example="Art scholarships">Art scholarships</button>
+</div>
+<p class="privacy">No sign-in needed here. Messages stay in this tab; don’t include your name, address, or other private details.</p>
+<section id="matchLog" class="match-log" role="log" aria-live="polite" aria-label="Match conversation"></section>
+<form id="matchForm" class="match-form">
+<label for="matchInput">What are you looking for?</label>
+<div><input id="matchInput" maxlength="240" required autocomplete="off" placeholder="For example, paid internships in Berkeley"><button type="submit">Find matches</button></div>
+</form>
+<p class="disclaimer">Grades measure fit with your request, not program quality, acceptance odds, or final eligibility. Check the official listing before applying.</p>
+</main>
+</body>
+</html>

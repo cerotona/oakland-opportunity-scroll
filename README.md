@@ -37,3 +37,7 @@ Explore filters accept a city, a supported region, or Remote. Searches run only 
 - [UCSF SSRP placement FAQ](https://summerstudents.ucsf.edu/frequently-asked-questions-0)
 - [Berkeley Lab 2027 hybrid and virtual placements](https://k12education.lbl.gov/programs/high-school/experiences-in-research/einr-mentoring)
 - [Kaiser Permanente Northern California program information](https://kplaunch.kaiserpermanente.org/high-school-program/)
+
+## Find my fit
+
+The student-facing matcher shortlists up to three entries from the catalog. It recognizes common categories, locations, pay preferences, interests, age, and open-now requests. It can refine a search in follow-up messages; Start over clears the session. Grades measure fit with the supplied criteria rather than ranking a provider or promising eligibility. It uses rules, not an external model, and does not send or store student messages.
