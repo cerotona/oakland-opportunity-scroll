@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Counselor dashboard | Opportunity Scroll</title><link rel="stylesheet" href="./match.css"><link rel="stylesheet" href="./counselor.css"><script type="module" src="./counselor.js"></script></head>
+<body><header class="match-header"><a href="./feed.html">Opportunity Scroll</a><a href="/signout-with-chatgpt?return_to=%2Fcounselor.html">Sign out</a></header><main class="match-page">
+<h1>Counselor dashboard</h1><p>Post an internship, job, or scholarship to the student feed.</p>
+<p id="staffStatus" role="status">Checking posting access…</p><a id="staffSignIn" href="/signin-with-chatgpt?return_to=%2Fcounselor.html" hidden>Sign in with ChatGPT</a>
+<section id="staffContent" hidden><h2>New listing</h2><form id="postingForm" class="posting-form">
+<label>Title<input name="title" required maxlength="110"></label><label>Provider or organization<input name="organization" required maxlength="100"></label>
+<label>Type<select name="type"><option value="internship">Internship</option><option value="job">Job</option><option value="scholarship">Scholarship</option></select></label>
+<label>Location<input name="location" required maxlength="110" placeholder="Berkeley, Oakland, or Remote"></label>
+<label>Earliest eligible age<input name="minAge" type="number" min="14" max="19" value="14" required></label><label>Latest eligible age<input name="maxAge" type="number" min="14" max="19" value="19" required></label>
+<label>Application deadline (Pacific time)<input name="deadline" type="date" required></label><label>Pay, stipend, or award<input name="offer" maxlength="90" required></label>
+<label class="wide">Official application link<input name="url" type="url" required maxlength="600"></label><label class="wide">What students will do<textarea name="summary" required maxlength="600" rows="3"></textarea></label>
+<label class="wide">Eligibility requirements<textarea name="eligibility" required maxlength="350" rows="2"></textarea></label>
+<p class="wide">Posts appear in Explore and for students who follow you. Don’t include student names, grades, or other private information.</p>
+<button id="publishPosting" type="submit">Publish listing</button>
+</form><h2>Recent posts</h2><div id="staffPosts"></div><h2>GPAs shared with you</h2><p>These are self-reported GPAs, not school records. Ask a student for their reference code if you need to identify their entry.</p><button type="button" id="showSharedGpas">Show shared GPAs</button><div id="sharedGpaRows" aria-live="polite"></div></section></main></body></html>

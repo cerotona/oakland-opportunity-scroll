@@ -1,0 +1,7 @@
+[hidden]{display:none!important}
+.posting-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;background:#fff;padding:20px;border:1px solid var(--line);border-radius:14px}
+.posting-form label{display:grid;gap:4px;font-weight:680;align-self:start}
+.posting-form .wide{grid-column:1/-1}
+.posting-form input,.posting-form select,.posting-form textarea{border-radius:8px;border:1px solid #a7b8aa;width:100%;min-width:0;min-height:44px;padding:8px;background:#fff;color:#202e29;font:inherit}
+.posting-form button,.result button{min-height:44px;border:0;border-radius:8px;background:var(--green);color:#fff;padding:9px 14px;font-weight:700}
+@media(max-width:520px){.posting-form{grid-template-columns:1fr}}

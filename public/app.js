@@ -1,3 +1,4 @@
+import { counselorRequest } from "./counselor-client.js";
 import { listingLocation, matchesLocation, suggestedLocations } from './listing-location.js';
 import { listingPhotoHTML } from './listing-photos.js';
 import { normalizeProfile, rankOpportunities } from './profile.js';
@@ -9,7 +10,7 @@ import { loanGuide } from './loan-guide.js';
 const storageKey = "oakland-opportunity-saved-v1";
 const initialTab = location.hash === "#for-you" ? "shared" : location.hash === "#saved" ? "saved" : "feed";
 const initialType = location.hash === "#loans" ? "loan" : "all";
-const state = { location: "", age: "all", type: initialType, tab: initialTab, saved: new Set(), profile: null, account: null, recommendations: [] };
+const state = { counselorPosts: [], location: "", age: "all", type: initialType, tab: initialTab, saved: new Set(), profile: null, account: null, recommendations: [] };
 const feed = document.getElementById("feed");
 const statusRegion = document.getElementById("liveStatus");
 const dialog = document.getElementById("detailsDialog");
@@ -30,8 +31,12 @@ function filteredOpportunities() {
   const ordered = state.profile ? rankOpportunities(opportunities.map(item => ({ ...item, ...opportunityAttributes[item.id] })), state.profile) : opportunities;
   const sharedIds = new Set(state.recommendations.map(item => item.opportunityId));
   const prioritized = state.tab === "feed" ? [...ordered].sort((a, b) => Number(sharedIds.has(b.id)) - Number(sharedIds.has(a.id))) : ordered;
+  if (state.tab === "feed" && state.counselorPosts.length) {
+    const dynamic = state.counselorPosts.map(post => ({ ...post, ages: Array.from({length: post.maxAge-post.minAge+1}, (_,i)=>post.minAge+i) }));
+    prioritized.splice(Math.min(2, prioritized.length), 0, ...dynamic);
+  }
   const categoryMatches = item => state.type === "all" || (state.type === "loan" && state.tab !== "feed") || item.type === state.type;
-  return prioritized.filter(item => (state.age === "all" || item.ages.includes(Number(state.age))) && categoryMatches(item) && (state.tab !== "feed" || matchesLocation(item.id, state.location)) && (state.tab !== "saved" || state.saved.has(item.id)) && (state.tab !== "shared" || sharedIds.has(item.id)));
+  return prioritized.filter(item => (state.age === "all" || item.ages.includes(Number(state.age))) && categoryMatches(item) && (state.tab !== "feed" || matchesLocation(item.id, state.location, item.location)) && (state.tab !== "saved" || state.saved.has(item.id)) && (state.tab !== "shared" || sharedIds.has(item.id)));
 }
 function loanCardHTML(item, index) {
   return `<article class="card loan-card" style="--accent:${item.accent};--bg:${item.bg};--glow:${item.glow}" aria-label="${escapeHTML(item.title)}">
@@ -44,6 +49,18 @@ function loanCardHTML(item, index) {
     </div>${index === 0 ? '<div class="scroll-cue" aria-hidden="true">SCROLL TO LEARN ↓</div>' : index === loanGuide.length - 1 ? '<button class="loop-cue" type="button">Back to first loan step</button>' : ''}</article>`;
 }
 function cardHTML(item, index, allItems) {
+  if (item.counselorId) {
+    let url;
+    try { const parsed = new URL(item.url); if (parsed.protocol === 'https:' && !parsed.username && !parsed.password) url = escapeHTML(parsed.href); } catch {}
+    return `<article class="card" aria-label="${escapeHTML(item.title)}"><div class="card-content">
+      <div class="card-topline"><span class="tag">${escapeHTML(item.type.toUpperCase())}</span><span class="tag secondary">Counselor post</span></div>
+      <h1>${escapeHTML(item.title)}</h1><p class="org">Posted by ${escapeHTML(item.counselorName)} · ${escapeHTML(item.organization)}</p>
+      <p class="summary">${escapeHTML(item.summary)}</p><div class="facts">
+      <span class="fact"><b>WHERE</b> ${escapeHTML(item.location)}</span><span class="fact"><b>PAY / AWARD</b> ${escapeHTML(item.offer)}</span><span class="fact"><b>DEADLINE</b> ${escapeHTML(item.deadline)} Pacific</span>
+      </div><p><strong>Who can apply:</strong> ${escapeHTML(item.eligibility)}</p>
+      <div class="actions">${url ? `<a class="primary-action" href="${url}" target="_blank" rel="noopener noreferrer">Official application</a>` : ""}<a class="secondary-action" href="./following.html">Find counselor</a></div>
+    </div></article>`;
+  }
   const recommendation = state.recommendations.find(value => value.opportunityId === item.id);
   const saved = state.saved.has(item.id);
   return `<article class="card" style="--accent:${item.accent};--bg:${item.bg};--glow:${item.glow}" aria-label="${escapeHTML(item.title)}">
@@ -245,7 +262,7 @@ async function boot() {
     const response = await fetch('/api/me', { cache: 'no-store' });
     if (!response.ok) throw new Error('Could not load your profile. Refresh to try again.');
     const data = await response.json();
-    await loadRecommendations();
+    await Promise.all([loadRecommendations(), counselorRequest('/api/listings').then(data => { state.counselorPosts = data.posts || []; }).catch(() => {})]);
     if (data.profile) {
       state.profile = normalizeProfile(data.profile);
       state.saved = new Set(data.profile.savedIds ?? []);

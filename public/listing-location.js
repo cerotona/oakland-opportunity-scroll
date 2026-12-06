@@ -17,11 +17,11 @@ const normal = value => value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCas
 const aliases = new Map([['sf','san francisco'],['sfo','san francisco'],['online','remote'],['virtual','remote']]);
 export const suggestedLocations = ['Oakland','Berkeley','San Francisco','East Bay','Remote','Northern California'];
 export const listingLocation = id => locations.get(id)?.label || '';
-export function matchesLocation(id, query = '') {
+export function matchesLocation(id, query = '', listedLocation = '') {
   const typed = normal(query);
   if (!typed) return true;
   const target = aliases.get(typed) || typed;
-  const keys = locations.get(id)?.keys.map(normal) || [];
+  const keys = locations.get(id)?.keys.map(normal) || listedLocation.split(/[,;\/]|\bor\b/i).map(normal).filter(Boolean);
   if (target === 'east bay') return keys.some(key => ['east bay','oakland','berkeley'].includes(key));
   return keys.some(key => key === target || (target.length >= 3 && key.startsWith(target)));
 }

@@ -1,4 +1,4 @@
-import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const studentProfiles = sqliteTable("student_profiles", {
   userId: text("user_id").primaryKey(),
@@ -93,3 +93,46 @@ export const applicationTracker = sqliteTable("application_tracker", {
   uniqueIndex("application_tracker_user_opportunity_unique").on(table.userId, table.opportunityId),
   index("application_tracker_user_deadline_idx").on(table.userId, table.deadline),
 ]);
+
+export const counselorAccess = sqliteTable("counselor_access", {
+  userId: text("user_id").primaryKey(),
+  publicId: text("public_id").notNull().unique(),
+  displayName: text("display_name").notNull(),
+  role: text("role").notNull(),
+});
+
+export const counselorPostings = sqliteTable("counselor_postings", {
+  id: text("id").primaryKey(),
+  authorId: text("author_id").notNull(),
+  title: text("title").notNull(),
+  organization: text("organization").notNull(),
+  type: text("type").notNull(),
+  summary: text("summary").notNull(),
+  eligibility: text("eligibility").notNull(),
+  offer: text("offer").notNull(),
+  location: text("location").notNull(),
+  url: text("url").notNull(),
+  minAge: integer("min_age").notNull(),
+  maxAge: integer("max_age").notNull(),
+  deadline: text("deadline").notNull(),
+  createdAt: text("created_at").notNull(),
+  archivedAt: text("archived_at"),
+}, table => [
+  index("counselor_public_idx").on(table.archivedAt, table.deadline, table.createdAt),
+  index("counselor_author_idx").on(table.authorId, table.createdAt),
+]);
+
+export const counselorFollows = sqliteTable("counselor_follows", {
+  studentId: text("student_id").notNull(),
+  counselorPublicId: text("counselor_public_id").notNull().references(() => counselorAccess.publicId, { onDelete: "cascade" }),
+}, t => [primaryKey({ columns: [t.studentId,t.counselorPublicId] })]);
+
+export const verifiedSchoolMemberships = sqliteTable("verified_school_memberships", {
+  userId: text("user_id").primaryKey(),
+  schoolId: text("school_id").notNull(),
+});
+export const gpaShares = sqliteTable("gpa_shares", {
+  studentId: text("student_id").notNull(),
+  counselorPublicId: text("counselor_public_id").notNull().references(() => counselorAccess.publicId, { onDelete: "cascade" }),
+  schoolId: text("school_id").notNull(),
+}, t => [primaryKey({ columns:[t.studentId,t.counselorPublicId] }),index("gpa_shares_counselor_idx").on(t.counselorPublicId,t.schoolId)]);

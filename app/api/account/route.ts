@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getChatGPTUser } from "../../chatgpt-auth";
 import { getDb } from "../../../db";
-import { appUsers, applicationTracker, recommendations, studentProfiles, writingDrafts } from "../../../db/schema";
+import { appUsers, applicationTracker, counselorFollows, gpaShares, recommendations, studentProfiles, writingDrafts } from "../../../db/schema";
 import { clearStudentInbox } from "../../inbox/data";
 
 export const dynamic = "force-dynamic";
@@ -68,6 +68,8 @@ export async function DELETE(request: NextRequest) {
   if (!account) return NextResponse.json({ ok: true });
   if (account.role === "student") {
     await clearStudentInbox(db, user.userId);
+    await db.delete(gpaShares).where(eq(gpaShares.studentId,user.userId));
+    await db.delete(counselorFollows).where(eq(counselorFollows.studentId,user.userId));
     await db.delete(writingDrafts).where(eq(writingDrafts.userId, user.userId));
     await db.delete(applicationTracker).where(eq(applicationTracker.userId, user.userId));
     await db.delete(recommendations).where(eq(recommendations.studentUserId, user.userId));

@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261206-matcher">
-  <link rel="stylesheet" href="./neighborhood.css?v=4">
-  <script type="module" src="./app.js?v=20261206-matcher"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261206-counselors">
+  <link rel="stylesheet" href="./neighborhood.css?v=5">
+  <script type="module" src="./app.js?v=20261206-counselors"></script>
 </head>
 <body class="profile-loading">
   <section id="profileGate" class="profile-gate" aria-label="Student profile">
@@ -55,12 +55,12 @@
       <select id="ageSelect"><option value="all">Any age (14–19)</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option></select>
       <span class="field-label">I want to see</span>
       <div class="segmented" role="group" aria-label="Opportunity type"><button type="button" class="active" data-type="all">All</button><button type="button" data-type="scholarship">Scholarships</button><button type="button" data-type="internship">Internships</button><button type="button" data-type="job">Jobs</button><button type="button" data-type="loan">Student loans</button></div>
-      <button id="aboutTab" class="profile-link" type="button">About this app</button><p class="filter-note">Opportunity listings link to their providers. Student Loans links go to Federal Student Aid. Check current details before applying or borrowing.</p>
+      <a class="profile-link" href="./counselor.html">Counselor dashboard</a><a class="profile-link" href="./gpa-sharing.html">GPA sharing</a><button id="aboutTab" class="profile-link" type="button">About this app</button><p class="filter-note">Opportunity listings link to their providers. Student Loans links go to Federal Student Aid. Check current details before applying or borrowing.</p>
     </aside>
 
     <main id="feed" class="feed" tabindex="0" aria-label="Opportunity feed"></main>
 
-    <nav class="bottom-nav" aria-label="Main navigation"><button id="feedTab" type="button" class="active" aria-current="page"><span class="nav-icon">▣</span>Explore</button><button id="sharedTab" type="button"><span class="nav-icon">✉</span>For you <span id="sharedCount" class="saved-count" hidden>0</span></button><button id="savedTab" type="button"><span class="nav-icon">♡</span>Saved <span id="savedCount" class="saved-count" hidden>0</span></button><a class="nav-link" id="inboxTab" href="/inbox.html"><span class="nav-icon">▤</span>Inbox</a><a class="nav-link" href="/writer.html"><span class="nav-icon">✎</span>Write</a><a class="nav-link" href="/tracker.html"><span class="nav-icon">◷</span>Track</a></nav>
+    <nav class="bottom-nav" aria-label="Main navigation"><button id="feedTab" type="button" class="active" aria-current="page"><span class="nav-icon">▣</span>Explore</button><button id="sharedTab" type="button"><span class="nav-icon">✉</span>For you <span id="sharedCount" class="saved-count" hidden>0</span></button><button id="savedTab" type="button"><span class="nav-icon">♡</span>Saved <span id="savedCount" class="saved-count" hidden>0</span></button><a class="nav-link" href="./following.html"><span class="nav-icon" aria-hidden="true">＋</span>Following</a><a class="nav-link" id="inboxTab" href="/inbox.html"><span class="nav-icon">▤</span>Inbox</a><a class="nav-link" href="/writer.html"><span class="nav-icon">✎</span>Write</a><a class="nav-link" href="/tracker.html"><span class="nav-icon">◷</span>Track</a></nav>
   </div>
 
   <dialog id="detailsDialog" class="details-dialog"><div class="dialog-inner"><button id="dialogClose" class="dialog-close" type="button" aria-label="Close details">×</button><div id="dialogContent"></div></div></dialog>
