@@ -57,6 +57,89 @@ async function allowed(db,secret,group,value,limit,now){
  ON CONFLICT(key) DO UPDATE SET bucket=excluded.bucket, attempts=CASE WHEN scroll_rate_limit.bucket=excluded.bucket THEN MIN(999,scroll_rate_limit.attempts+1) ELSE 1 END RETURNING attempts`).bind(key,bucket).first();
  return result.attempts<=limit;
 }
+const careerOptions=['arts','business','education','engineering','environment','health','public-service','technology','trades','exploring'];
+const internshipOptions=['paid','in-person','remote','hybrid','after-school','weekends','summer','school-year'];
+const optionalInteger=(value,min,max)=>value==null||(Number.isInteger(value)&&value>=min&&value<=max);
+function validChoices(values,options){
+ return Array.isArray(values)&&values.length<=options.length&&new Set(values).size===values.length&&values.every(value=>options.includes(value));
+}
+function studentProfile(body,now){
+ const {grade=null,ageRange=null,graduationYear=null,gpa=null,careerInterests=[],internshipInterests=[]}=body;
+ const year=new Date(now).getUTCFullYear();
+ if(!optionalInteger(grade,9,12)||!(ageRange===null||['13-15','16-17','18+'].includes(ageRange))||
+    !optionalInteger(graduationYear,year-1,year+10)||
+    !(gpa===null||(typeof gpa==='number'&&Number.isFinite(gpa)&&gpa>=0&&gpa<=5&&Math.abs(gpa*100-Math.round(gpa*100))<1e-8))||
+    !validChoices(careerInterests,careerOptions)||!validChoices(internshipInterests,internshipOptions)||
+    Object.keys(body).some(key=>!['grade','ageRange','graduationYear','gpa','careerInterests','internshipInterests'].includes(key)))return null;
+ return {grade,ageRange,graduationYear,gpa,careerInterests,internshipInterests};
+}
+const roleFor=(account,db)=>db.prepare('SELECT 1 FROM scroll_verified_teachers WHERE email=?').bind(account.email).first().then(row=>row?'teacher':'student');
+const sessionLookup=`SELECT a.id,a.email,CASE WHEN t.email IS NULL THEN 'student' ELSE 'teacher' END AS role
+ FROM scroll_sessions s JOIN scroll_accounts a ON s.account_id=a.id LEFT JOIN scroll_verified_teachers t ON a.email=t.email
+ WHERE s.token_hash=? AND s.expires>?`;
+const studentSession='SELECT a.id FROM scroll_sessions s JOIN scroll_accounts a ON s.account_id=a.id WHERE s.token_hash=? AND s.expires>? AND NOT EXISTS (SELECT 1 FROM scroll_verified_teachers t WHERE t.email=a.email)';
+const teacherSession='SELECT a.id FROM scroll_sessions s JOIN scroll_accounts a ON s.account_id=a.id JOIN scroll_verified_teachers t ON t.email=a.email WHERE s.token_hash=? AND s.expires>?';
+const member=async (request,db,now)=>{
+ const token=sessionToken(request);
+ return token?db.prepare(sessionLookup).bind(digest(token),now).first():null;
+};
+const roleNeeded=(path)=>path==='profile'?'student':'teacher';
+async function memberAPI(path,request,db,origin,now){
+ if(request.method!=='GET'&&request.headers.get('origin')!==origin)return json({error:'Use the account page to continue.'},403);
+ const account=await member(request,db,now);
+ if(!account)return json({error:'Sign in to continue.'},401);
+ if(account.role!==roleNeeded(path))return json({error:'This page is not available for your account type.'},403);
+ const hash=digest(sessionToken(request));
+ return path==='profile'?profileAPI(request,db,hash,now):draftAPI(request,db,hash,now);
+}
+const draftKinds=['Internship','Job','Scholarship','Camp','Volunteer','Other'];
+function httpsLink(value){
+ if(typeof value!=='string'||value.length>300)return null;
+ try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&u.hostname.includes('.')?u.href:null;}
+ catch{return null;}
+}
+async function draftAPI(request,db,hash,now){
+ if(request.method==='GET'){
+  const result=await db.prepare(`SELECT id,title,category,apply_url AS applyUrl,summary FROM scroll_teacher_drafts WHERE account_id=(${teacherSession}) ORDER BY created_at DESC,id LIMIT 50`).bind(hash,now).all();
+  return json({drafts:result.results});
+ }
+ if(!['POST','DELETE'].includes(request.method))return json({error:'Not found.'},404);
+ const body=await readJSON(request);
+ if(request.method==='DELETE'){
+  if(typeof body?.id!=='string'||!/^[a-f0-9-]{36}$/.test(body.id))return json({error:'Invalid draft.'},400);
+  const result=await db.prepare(`DELETE FROM scroll_teacher_drafts WHERE id=? AND account_id=(${teacherSession})`).bind(body.id,hash,now).run();
+  return result.meta.changes===1?json({ok:true}):json({error:'Draft not found.'},404);
+ }
+ const title=typeof body?.title==='string'?body.title.trim():'';
+ const summary=typeof body?.summary==='string'?body.summary.trim():'';
+ const category=body?.category, applyUrl=httpsLink(body?.applyUrl),id=randomUUID();
+ if(!title||title.length>100||!summary||summary.length>400||!draftKinds.includes(category)||!applyUrl)return json({error:'Enter a title, category, short description, and official HTTPS application link.'},400);
+ const result=await db.prepare(`INSERT INTO scroll_teacher_drafts(id,account_id,title,category,apply_url,summary,created_at)
+ SELECT ?,a.id,?,?,?,?,? FROM scroll_accounts a WHERE a.id=(${teacherSession})
+ AND (SELECT COUNT(*) FROM scroll_teacher_drafts WHERE account_id=a.id)<50`).bind(id,title,category,applyUrl,summary,now,hash,now).run();
+ return result.meta.changes===1?json({ok:true},201):json({error:'Could not save the draft. Each teacher can keep up to 50 drafts.'},409);
+}
+async function profileAPI(request,db,hash,now){
+ if(!['GET','POST','DELETE'].includes(request.method))return json({error:'Not found.'},404);
+ if(request.method==='GET'){
+  const p=await db.prepare(`SELECT grade,age_range,graduation_year,gpa,career_interests,internship_interests FROM scroll_student_profiles
+   WHERE account_id=(${studentSession})`).bind(hash,now).first();
+  return json({profile:p?{grade:p.grade,ageRange:p.age_range,graduationYear:p.graduation_year,gpa:p.gpa,
+   careerInterests:JSON.parse(p.career_interests),internshipInterests:JSON.parse(p.internship_interests)}:null});
+ }
+ if(request.method==='DELETE'){
+  await db.prepare(`DELETE FROM scroll_student_profiles WHERE account_id=(${studentSession})`).bind(hash,now).run();
+  return json({profile:null});
+ }
+ const body=await readJSON(request), p=body&&studentProfile(body,now);
+ if(!p)return json({error:'Check your profile entries and try again.'},400);
+ const result=await db.prepare(`INSERT INTO scroll_student_profiles(account_id,grade,age_range,graduation_year,gpa,career_interests,internship_interests,updated_at)
+ SELECT a.id,?,?,?,?,?,?,? FROM scroll_accounts a WHERE a.id=(${studentSession})
+ ON CONFLICT(account_id) DO UPDATE SET grade=excluded.grade,age_range=excluded.age_range,graduation_year=excluded.graduation_year,
+   gpa=excluded.gpa,career_interests=excluded.career_interests,internship_interests=excluded.internship_interests,updated_at=excluded.updated_at`)
+  .bind(p.grade,p.ageRange,p.graduationYear,p.gpa,JSON.stringify(p.careerInterests),JSON.stringify(p.internshipInterests),now,hash,now).run();
+ return result.meta.changes===1?json({profile:p}):json({error:'Sign in to access your profile.'},401);
+}
 async function sendMail(env,{email,link,purpose}){
  const signup=purpose==='signup';
  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.SCROLL_MAIL_API_KEY,'content-type':'application/json'},body:JSON.stringify({
@@ -71,11 +154,10 @@ export async function accountAPI(request,env,{now=Date.now(),deliver=sendMail}={
  const origin=emailConfig(env);
  if(!origin||url.origin!==origin)return json({error:'Email accounts aren’t enabled on this site.'},503);
  const db=env.DB;
+ if(path==='profile'||path==='teacher-drafts')return memberAPI(path,request,db,origin,now);
  if(path==='session'&&request.method==='GET'){
-  const token=sessionToken(request);
-  if(!token)return json({signedIn:false});
-  const account=await db.prepare('SELECT a.email FROM scroll_sessions s JOIN scroll_accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.expires>?').bind(digest(token),now).first();
-  return json(account?{signedIn:true,email:account.email}:{signedIn:false});
+  const account=await member(request,db,now);
+  return json(account?{signedIn:true,email:account.email,role:account.role}:{signedIn:false});
  }
  if(request.method!=='POST'||!['start','finish','login','logout'].includes(path))return json({error:'Not found.'},404);
  if(request.headers.get('origin')!==origin)return json({error:'Use the account page to continue.'},403);
@@ -93,6 +175,8 @@ export async function accountAPI(request,env,{now=Date.now(),deliver=sendMail}={
   if(!email||!['signup','reset'].includes(purpose))return json({error:'Enter a valid email address.'},400);
   if(!await allowed(db,env.SCROLL_RATE_SECRET,'email-send',email,4,now))return json({message:safeMessage});
   const account=await db.prepare('SELECT id FROM scroll_accounts WHERE email=?').bind(email).first();
+  const role=await roleFor({email},db);
+  if(body.role!=null&&body.role!==role)return json({message:safeMessage});
   const raw=randomToken(), hash=digest(raw);
   if((purpose==='signup'&&!account)||(purpose==='reset'&&account)){
    await db.batch([
@@ -116,6 +200,9 @@ export async function accountAPI(request,env,{now=Date.now(),deliver=sendMail}={
   if(body.purpose==='signup'){
    const created=await db.prepare('INSERT INTO scroll_accounts(id,email,password_hash,created_at) VALUES (?,?,?,?) ON CONFLICT(email) DO NOTHING RETURNING id').bind(randomUUID(),result.email,hashed,now).first();
    if(!created)return json({error:'That email already has an account. Sign in or reset your password.'},409);
+   const newSession=randomToken();
+   await db.prepare('INSERT INTO scroll_sessions(token_hash,account_id,expires) VALUES(?,?,?)').bind(digest(newSession),created.id,now+lifetime*1000).run();
+   return json({ok:true,signedIn:true,email:result.email,role:await roleFor({email:result.email},db)},200,{'set-cookie':sessionCookie(newSession)});
   }else{
    await db.batch([
     db.prepare('UPDATE scroll_accounts SET password_hash=? WHERE email=?').bind(hashed,result.email),
@@ -123,7 +210,7 @@ export async function accountAPI(request,env,{now=Date.now(),deliver=sendMail}={
     db.prepare("DELETE FROM scroll_email_tokens WHERE email=? AND purpose='reset'").bind(result.email),
    ]);
   }
-  return json({ok:true,message:body.purpose==='signup'?'Account created. Sign in with your email and password.':'Password changed. Sign in with the new password.'});
+  return json({ok:true,message:'Password changed. Sign in with the new password.'});
  }
  const email=normalizeEmail(body.email);
  if(!email||!passwordOK(body.password))return json({error:'Email or password is incorrect.'},401);
@@ -131,11 +218,13 @@ export async function accountAPI(request,env,{now=Date.now(),deliver=sendMail}={
  const account=await db.prepare('SELECT id,password_hash FROM scroll_accounts WHERE email=?').bind(email).first();
  const matches=await passwordMatches(body.password,account?.password_hash);
  if(!account||!matches)return json({error:'Email or password is incorrect.'},401);
+ const role=await roleFor({email},db);
+ if(body.role!=null&&body.role!==role)return json({error:'Choose '+role+' sign-in for this account.'},403);
  const token=randomToken();
  const results=await db.batch([
   db.prepare('DELETE FROM scroll_sessions WHERE expires<=?').bind(now),
   db.prepare('INSERT INTO scroll_sessions(token_hash,account_id,expires) SELECT ?,id,? FROM scroll_accounts WHERE id=? AND password_hash=?').bind(digest(token),now+lifetime*1000,account.id,account.password_hash),
  ]);
  if(results[1].meta.changes!==1)return json({error:'Please sign in again.'},409);
- return json({signedIn:true,email},200,{'set-cookie':sessionCookie(token)});
+ return json({signedIn:true,email,role},200,{'set-cookie':sessionCookie(token)});
 }

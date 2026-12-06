@@ -19,7 +19,7 @@ const auth=await readFile(join(root,'email-accounts','auth.mjs'),'utf8');
 const worker=await readFile(join(root,'email-accounts','worker.mjs'),'utf8');
 const main=worker.replace("import { accountAPI } from './auth.mjs';\n",'').replace("import { assets } from './assets.mjs';\n",'');
 await writeFile(join(dist,'server','index.js'),auth+'\nconst assets='+JSON.stringify(assets)+';\n'+main);
-console.log('Built email-account Worker; no legacy inbox, GPA, or school-account routes.');
+console.log('Built email-account Worker; no legacy inbox or school-data routes.');
 
 await mkdir(join(dist,'.openai'),{recursive:true});
 await cp(join(root,'.openai','hosting.json'),join(dist,'.openai','hosting.json'));

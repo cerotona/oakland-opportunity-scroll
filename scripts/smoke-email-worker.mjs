@@ -12,7 +12,7 @@ const stop=setTimeout(()=>{unlinkSync(path);console.error('Smoke test timed out'
 const mf=new Miniflare({modules:true,scriptPath:path,compatibilityDate:'2026-05-22',compatibilityFlags:['nodejs_compat'],d1Databases:{DB:'scroll-test-only'},bindings:{SCROLL_ACCOUNT_ORIGIN:origin,SCROLL_RATE_SECRET:'x'.repeat(32),SCROLL_MAIL_API_KEY:'unused-test-only',SCROLL_MAIL_FROM:'Demo <mail@example.test>'}});
 try{
  await mf.ready;
- async function call(route,body,cookie){const r=await mf.dispatchFetch(origin+route,{method:body?'POST':'GET',headers:{origin,'content-type':'application/json',...(cookie?{cookie}:{})},...(body?{body:JSON.stringify(body)}:{})});return {status:r.status,payload:await r.text(),headers:r.headers};}
+ async function call(route,body,cookie,method=body?'POST':'GET'){const r=await mf.dispatchFetch(origin+route,{method,headers:{origin,'content-type':'application/json',...(cookie?{cookie}:{})},...(body?{body:JSON.stringify(body)}:{})});return {status:r.status,payload:await r.text(),headers:r.headers};}
  assert.equal((await call('/__setup')).status,200);
  const home=await call('/');assert.equal(home.status,200);assert.ok(!home.payload.includes('signin-with-chatgpt'));
  assert.equal((await call('/api/inbox')).status,404);
@@ -20,6 +20,13 @@ try{
  const f=await call('/api/scroll-account/finish',{purpose:'signup',token,password});assert.equal(f.status,200,f.payload);
  const l=await call('/api/scroll-account/login',{email:'student@example.test',password});assert.equal(l.status,200,l.payload);
  const c=l.headers.get('set-cookie').split(';')[0];
- assert.deepEqual(JSON.parse((await call('/api/scroll-account/session',null,c)).payload),{signedIn:true,email:'student@example.test'});
- console.log('Worker and D1 verified; signup, sign-in and persisted session work.');
+ assert.deepEqual(JSON.parse((await call('/api/scroll-account/session',null,c)).payload),{signedIn:true,email:'student@example.test',role:'student'});
+ const setupCookie=f.headers.get('set-cookie').split(';')[0];
+ const profile={grade:11,ageRange:'16-17',graduationYear:new Date().getUTCFullYear()+1,gpa:3.8,careerInterests:['health'],internshipInterests:['summer']};
+ const save=await call('/api/scroll-account/profile',profile,setupCookie);assert.equal(save.status,200,save.payload);
+ assert.deepEqual(JSON.parse((await call('/api/scroll-account/profile',null,c)).payload),{profile});
+ assert.equal((await call('/api/scroll-account/profile')).status,401);
+ assert.equal((await call('/api/scroll-account/teacher-drafts',null,c)).status,403);
+ assert.equal((await call('/api/scroll-account/profile',null,c,'DELETE')).status,200);
+ console.log('Worker and D1 verified-email signup, returning sign-in, private profile persistence and clearing, and teacher-route separation.');
 }finally{clearTimeout(stop);await mf.dispose();unlinkSync(path);}

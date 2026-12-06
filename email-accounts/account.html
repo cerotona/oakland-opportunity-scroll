@@ -6,19 +6,49 @@
 <header><a href="./">← Opportunity Scroll</a></header>
 <main>
 <p class="eyebrow">OAKLAND OPPORTUNITY SCROLL</p>
-<h1 id="title">Your account</h1>
+<h1 id="title" tabindex="-1">Your account</h1>
 <p id="intro">Use your email and a password. You can browse opportunities without signing in.</p>
+<div id="roleChoice">
+ <p class="section-label" id="roleLabel">Continue as</p>
+ <nav aria-labelledby="roleLabel"><button type="button" data-role="student">Student</button><button type="button" data-role="teacher">Teacher</button></nav>
+ <p class="hint" id="teacherHint" hidden>Teacher access needs approval before school staff can create a teacher account.</p>
+</div>
 <nav aria-label="Account actions" id="modes">
 <button type="button" data-mode="login">Sign in</button><button type="button" data-mode="signup">Create account</button><button type="button" data-mode="reset">Forgot password?</button>
 </nav>
 <form id="accountForm">
  <label id="emailRow">Email <input type="email" name="email" maxlength="254" autocomplete="email" required></label>
  <label id="passwordRow">Password <input type="password" name="password" maxlength="512" autocomplete="current-password" required></label>
- <p id="passwordHint" hidden>Use at least 15 characters. A passphrase works well.</p>
- <button id="submit" type="submit">Sign in</button>
+ <p id="passwordHint" class="hint" hidden>A long passphrase works well.</p>
+ <button id="submit" type="submit" class="primary">Sign in</button>
 </form>
-<button id="logout" type="button" hidden>Sign out</button>
+<section id="studentHome" hidden aria-label="Student dashboard">
+ <div class="tile"><h2>Find your next opportunity</h2><p>Explore internships, jobs, scholarships, camps, and volunteer programs.</p><a class="action" href="./">Explore opportunities</a></div>
+ <div class="tile"><h2>Your student profile</h2><p id="profileState">Add or update your school details and interests whenever you want.</p><button id="editProfile" type="button">Edit student profile</button></div>
+</section>
+<form id="profileForm" hidden autocomplete="off">
+ <div class="field-grid">
+  <label>Grade <select name="grade"><option value="">Not specified</option><option value="9">9th grade</option><option value="10">10th grade</option><option value="11">11th grade</option><option value="12">12th grade</option></select></label>
+  <label>Age range <select name="ageRange"><option value="">Not specified</option><option value="13-15">13–15</option><option value="16-17">16–17</option><option value="18+">18 or older</option></select></label>
+  <label>Graduation year <select name="graduationYear"><option value="">Not specified</option></select></label>
+  <label>Self-reported GPA <input name="gpa" type="number" min="0" max="5" step="0.01" inputmode="decimal" placeholder="Optional"></label>
+ </div>
+ <fieldset><legend>Career interests</legend><p class="hint">Choose as many as you’d like.</p><div class="chips" id="careerChoices"></div></fieldset>
+ <fieldset><legend>What internships are you looking for?</legend><div class="chips" id="internshipChoices"></div></fieldset>
+ <div class="actions"><button type="submit" class="primary">Save profile</button><button type="button" id="skipProfile">Skip for now</button><button type="button" id="clearProfile" hidden>Clear saved profile</button></div>
+</form>
+<section id="teacherHome" hidden aria-label="Teacher dashboard">
+ <div class="tile"><h2>Draft an opportunity</h2><p>Drafts are private to you. This version does not publish drafts to the student feed.</p>
+ <form id="draftForm">
+  <label>Opportunity title <input name="title" maxlength="100" required></label>
+  <label>Category <select name="category" required><option value="">Choose one</option><option>Internship</option><option>Job</option><option>Scholarship</option><option>Camp</option><option>Volunteer</option><option>Other</option></select></label>
+  <label>Official application link <input name="applyUrl" type="url" maxlength="300" placeholder="https://" required></label>
+  <label>Short description <textarea name="summary" rows="3" maxlength="400" required></textarea></label>
+  <button type="submit" class="primary">Save private draft</button>
+ </form></div>
+ <div class="tile"><h2>Your drafts</h2><div id="drafts"></div></div>
+</section>
 <p id="status" role="status" aria-live="polite"></p>
-<a id="back" href="./">Browse opportunities</a>
+<div class="actions"><button id="logout" type="button" hidden>Sign out</button><a id="back" href="./">Browse opportunities</a></div>
 </main>
 </body></html>

@@ -56,11 +56,11 @@ The beta offers optional top-level Sites sign-in and ships no account or student
 
 ## Native Opportunity Scroll accounts
 
-The email-account candidate is separate from the open-listing beta and has not been published. Build it with `npm run build`. It serves the same open-only feed plus `/account.html`. Browsing requires no account. The Worker allowlists the public beta assets and serves only the new `/api/scroll-account/*` account endpoints; it does not run the older school-data, GPA, counselor, or inbox APIs. It does not collect grade, GPA, graduation year, birthday, or career interests when creating an account.
+The email-account candidate is separate from the open-listing beta and has not been published. Build it with `npm run build`. It serves the same open-only feed plus `/account.html`. Browsing requires no account. The Worker allowlists the public beta assets and serves only `/api/scroll-account/*`; the legacy school-data, GPA-sharing, counselor, and inbox APIs remain disabled.
 
-**Flow:** enter an email → open a one-time email link → choose a password → sign in with email and password. A password reset goes through the same verified email and revokes existing sessions. Only password and session-token hashes are stored, and the cookie is Secure/HttpOnly. The app rate-limits account requests and never accepts ChatGPT credentials. The production account API fails closed until mail and origin settings are configured.
+**Flow:** enter an email → open a one-time email link → choose a password → open the role-specific dashboard. Returning users sign in with email and password. A password reset goes through the same verified email and revokes existing sessions. Only password and session-token hashes are stored, and the cookie is Secure/HttpOnly. The app rate-limits account requests and never accepts ChatGPT credentials. The production account API fails closed until mail and origin settings are configured.
 
-Before launch, apply `drizzle/0006_scroll_email_accounts.sql` through the Sites migration workflow. Confirm the intended site uses public access so the hosting platform does not put a ChatGPT sign-in screen in front of the app. Configure:
+Before launch, apply `drizzle/0006_scroll_email_accounts.sql` and `drizzle/0007_scroll_student_profiles.sql` through the Sites migration workflow. Confirm the intended site uses public access so the hosting platform does not put a ChatGPT sign-in screen in front of the app. Configure:
 
 - `SCROLL_ACCOUNT_ORIGIN`: exact public HTTPS origin, with no path or trailing slash.
 - `SCROLL_RATE_SECRET`: a unique random secret of at least 32 characters.
@@ -68,6 +68,13 @@ Before launch, apply `drizzle/0006_scroll_email_accounts.sql` through the Sites 
 - `SCROLL_MAIL_FROM`: a verified sender on the configured domain.
 
 Validate on the hosted runtime with a controlled test address: receive the verification email, set a password, sign in again after reload, receive a reset email, reset the password, and sign out. The tests use a fake sender and do not send real emails.
+
+### Student and teacher dashboards
+
+- **Students** can skip onboarding or save grade, age band, graduation year, self-reported GPA, career interests, and internship preferences. No exact birth date is collected. All inputs are optional; profiles are editable and removable from the student dashboard. The account owner is the only app user who can read or write that profile. These fields are not sent to the matcher or to teachers in this candidate.
+- **Teachers** pick Teacher at sign-in and must verify ownership of an email individually approved by the operator. A teacher’s account can create and delete its own opportunity drafts. Drafts are **not** published to the feed, and there is no student-data access.
+- Add a lowercase, trimmed email to `scroll_verified_teachers` only after confirming the teacher’s school role. Do not provision based on a domain alone. Remove the entry to revoke dashboard access; authorization is checked on every request. No approval UI ships, and mail verification alone cannot grant teacher access.
+- The standalone account preview uses sample accounts only. It sends no emails or data and keeps any edits only until closed or refreshed. Generate it with `node scripts/build-account-preview.mjs /path/to/preview.html`.
 
 ## Integrated feed review
 
