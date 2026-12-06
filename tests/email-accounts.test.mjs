@@ -16,7 +16,7 @@ function fixture(){
   run:async()=>({meta:sqlite.prepare(sql).run(...args)}),
  })});
  const DB={prepare,async batch(list){sqlite.exec('BEGIN');try{const rows=[];for(const q of list)rows.push(await q.run());sqlite.exec('COMMIT');return rows;}catch(e){sqlite.exec('ROLLBACK');throw e;}}};
- const env={DB,SCROLL_ACCOUNT_ORIGIN:origin,SCROLL_RATE_SECRET:'a'.repeat(32),SCROLL_MAIL_API_KEY:'test-only',SCROLL_MAIL_FROM:'Demo <mail@example.test>'};
+ const env={DB,SCROLL_ACCOUNT_ORIGIN:origin,SCROLL_SIGNUP_MODE:'open',SCROLL_RATE_SECRET:'a'.repeat(32),SCROLL_MAIL_API_KEY:'test-only',SCROLL_MAIL_FROM:'Demo <mail@example.test>'};
  const mails=[], deliver=async(_env,mail)=>{mails.push(mail);};
  function call(path,body,{time=now,site=origin,cookie,method=body?'POST':'GET',settings=env}={}){
   return accountAPI(new Request(origin+'/api/scroll-account/'+path,{
@@ -168,4 +168,25 @@ test('TeacherDesk ports Emari’s inbox to native accounts with opt-in context, 
  f.sqlite.prepare('DELETE FROM scroll_verified_teachers WHERE email=?').run(teacherEmail);
  assert.equal((await f.call('teacher-code',null,{cookie:teacher})).status,403);
  assert.equal((await f.call('inquiries',payload,{cookie:otherStudent})).status,400);
+});
+test('pilot is closed to unknown addresses and teacher access can be provisioned and revoked without database edits',async()=>{
+ const f=fixture(),{env}=f,teacher='approved@example.test',student='pilot@example.test',outsider='outsider@example.test';
+ assert.equal((await f.call('session',null,{settings:{...env,SCROLL_SIGNUP_MODE:undefined}})).status,503);
+ env.SCROLL_SIGNUP_MODE='pilot';
+ env.SCROLL_PILOT_STUDENT_EMAILS='  PILOT@example.test , malformed';
+ env.SCROLL_PILOT_TEACHER_EMAILS=teacher;
+ f.sqlite.prepare('INSERT INTO scroll_verified_teachers(email) VALUES (?)').run(outsider);
+ for(const who of [outsider,student])await f.call('start',{purpose:'signup',email:who,role:'teacher'});
+ assert.equal(f.mails.length,0);
+ const learner=await createUser(f,student,'student'),staff=await createUser(f,teacher,'teacher');
+ const {code}=await (await f.call('teacher-code',{}, {cookie:staff})).json();
+ assert.ok(code);
+ const payload={code,opportunityId:'kaiser-kp-launch-2027',message:'Is a permit required?',shareContext:false};
+ assert.equal((await f.call('inquiries',payload,{cookie:learner})).status,201);
+ assert.equal((await (await f.call('inquiries',null,{cookie:staff})).json()).inquiries.length,1);
+ env.SCROLL_PILOT_TEACHER_EMAILS='';
+ assert.deepEqual(await (await f.call('session',null,{cookie:staff})).json(),{signedIn:false});
+ assert.equal((await f.call('inquiries',payload,{cookie:learner})).status,400);
+ env.SCROLL_PILOT_STUDENT_EMAILS='';
+ assert.equal((await f.call('login',{email:student,password,role:'student'})).status,401);
 });

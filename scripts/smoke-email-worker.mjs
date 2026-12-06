@@ -12,7 +12,7 @@ await env.DB.prepare('INSERT INTO scroll_email_tokens VALUES (?,?,?,?)').bind('$
 await env.DB.prepare('INSERT INTO scroll_verified_teachers VALUES (?)').bind('teacher@example.test').run();
 await env.DB.prepare('INSERT INTO scroll_email_tokens VALUES (?,?,?,?)').bind('${teacherDigest}','teacher@example.test','signup',Date.now()+60000).run();return new Response('ready');} return testedWorker.fetch(req,env);}};`);
 const stop=setTimeout(()=>{unlinkSync(path);console.error('Smoke test timed out');process.exit(124)},18000);
-const mf=new Miniflare({modules:true,scriptPath:path,compatibilityDate:'2026-05-22',compatibilityFlags:['nodejs_compat'],d1Databases:{DB:'scroll-test-only'},bindings:{SCROLL_ACCOUNT_ORIGIN:origin,SCROLL_RATE_SECRET:'x'.repeat(32),SCROLL_MAIL_API_KEY:'unused-test-only',SCROLL_MAIL_FROM:'Demo <mail@example.test>'}});
+const mf=new Miniflare({modules:true,scriptPath:path,compatibilityDate:'2026-05-22',compatibilityFlags:['nodejs_compat'],d1Databases:{DB:'scroll-test-only'},bindings:{SCROLL_ACCOUNT_ORIGIN:origin,SCROLL_SIGNUP_MODE:'open',SCROLL_RATE_SECRET:'x'.repeat(32),SCROLL_MAIL_API_KEY:'unused-test-only',SCROLL_MAIL_FROM:'Demo <mail@example.test>'}});
 try{
  await mf.ready;
  async function call(route,body,cookie,method=body?'POST':'GET'){const r=await mf.dispatchFetch(origin+route,{method,headers:{origin,'content-type':'application/json',...(cookie?{cookie}:{})},...(body?{body:JSON.stringify(body)}:{})});return {status:r.status,payload:await r.text(),headers:r.headers};}

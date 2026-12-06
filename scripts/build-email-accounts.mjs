@@ -29,3 +29,6 @@ console.log('Built email-account Worker; no legacy inbox or school-data routes.'
 
 await mkdir(join(dist,'.openai'),{recursive:true});
 await cp(join(root,'.openai','hosting.json'),join(dist,'.openai','hosting.json'));
+
+// Sites reads this directory from the build archive before uploading the Worker.
+await cp(join(root,'drizzle'),join(dist,'drizzle'),{recursive:true});
