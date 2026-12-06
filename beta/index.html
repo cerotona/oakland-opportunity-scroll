@@ -12,10 +12,15 @@
 <link rel="stylesheet" href="./beta.css">
 <script type="module" src="./beta.js"></script>
 </head>
-<body>
+<body class="integrated-feed">
 <div class="app-shell">
 <header class="topbar">
   <a class="brand" href="./" aria-label="Oakland Opportunity Scroll home"><span class="brand-mark">O</span><span>Opportunity Scroll</span></a>
+  <nav class="home-tabs" aria-label="Opportunity feeds">
+    <button type="button" id="forYouTopTab" aria-current="page">For You</button>
+    <button type="button" id="followingTopTab">Following</button>
+    <button type="button" id="rangeTopTab" aria-haspopup="dialog">Range <span id="rangeBadge">Nationwide</span></button>
+  </nav>
   <div class="topbar-right"><span class="city-pill">Oakland · Open now</span><a class="profile-trigger beta-auth" href="./account.html">Account</a><button class="profile-trigger" id="filterOpen" aria-haspopup="dialog">Filters</button></div>
 </header>
 <p id="openCounts" class="sr-only"></p><main id="feed" class="feed" tabindex="0" aria-label="Opportunity feed"></main>
@@ -25,10 +30,31 @@
 </div>
 <nav class="bottom-nav beta-nav" aria-label="Main navigation">
   <button type="button" id="explore" class="active" aria-current="page"><span aria-hidden="true">▣</span> Explore</button>
+  <button type="button" id="saved" aria-pressed="false"><span aria-hidden="true">♡</span> Saved</button>
   <button type="button" id="matchOpen" aria-haspopup="dialog"><span aria-hidden="true">✦</span> Match Chat</button>
   <button type="button" id="directoryOpen" aria-haspopup="dialog"><span aria-hidden="true">☷</span> Directory</button>
 </nav>
 </div>
+<dialog id="rangeDialog" class="details-dialog range-dialog" aria-labelledby="rangeTitle">
+  <div class="dialog-inner"><form method="dialog"><button class="dialog-close" aria-label="Close range">×</button></form>
+    <p class="eyebrow">OPPORTUNITY RANGE</p><h2 id="rangeTitle">How far should we look?</h2>
+    <p>Pick how far to browse from Oakland. This does not use your device location.</p>
+    <form id="rangeForm">
+      <label for="rangeSlider">Search range</label>
+      <input id="rangeSlider" type="range" min="0" max="3" step="1" value="3" aria-valuetext="Nationwide">
+      <div id="rangeChoices" class="range-options" role="group" aria-label="Search range options"></div>
+      <button class="primary-action" type="submit">Show opportunities</button>
+    </form>
+  </div>
+</dialog>
+<dialog id="shareDialog" class="details-dialog" aria-labelledby="shareTitle">
+  <div class="dialog-inner"><form method="dialog"><button class="dialog-close" aria-label="Close share">×</button></form>
+    <h2 id="shareTitle">Share opportunity</h2><p>Copy the official application link.</p>
+    <input id="shareURL" aria-label="Official application link" readonly>
+    <button id="copyShareURL" type="button" class="primary-action">Copy link</button>
+    <p id="shareStatus" role="status"></p>
+  </div>
+</dialog>
 <dialog id="filterDialog" class="details-dialog" aria-labelledby="filterTitle">
 <div class="dialog-inner"><form method="dialog"><button class="dialog-close" aria-label="Close filters">×</button></form>
 <h2 id="filterTitle">Filter the feed</h2>

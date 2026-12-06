@@ -7,7 +7,7 @@ import { availability } from '../public/availability.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = resolve(root, 'dist');
-const beta = ['index.html','beta.js','beta.css'];
+const beta = ['index.html','beta.js','beta.css','explore-preferences.js'];
 const shared = ['availability.js','listing-location.js','provider-media.js','match-ui.js',
   'match-engine.js','match.css','styles.css','neighborhood.css','favicon.svg'];
 const now=Date.now();

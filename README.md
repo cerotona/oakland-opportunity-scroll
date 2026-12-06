@@ -68,3 +68,7 @@ Before launch, apply `drizzle/0006_scroll_email_accounts.sql` through the Sites 
 - `SCROLL_MAIL_FROM`: a verified sender on the configured domain.
 
 Validate on the hosted runtime with a controlled test address: receive the verification email, set a password, sign in again after reload, receive a reset email, reset the password, and sign out. The tests use a fake sender and do not send real emails.
+
+## Integrated feed review
+
+The integrated branch brings Emari’s three-tab navigation, search range, Like, and Share into the release UI. For You filters the verified open catalog by optional age, category, typed city, and the chosen range. Following is for providers, not school counselors, and likes and follows stay in this browser only. Share uses the provider’s official application URL, so links work without an Opportunity Scroll account. The email-account backend stays separate from those local preferences.
