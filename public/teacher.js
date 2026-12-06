@@ -97,6 +97,7 @@ async function boot() {
     renderOpportunityLibrary();
     await loadSent();
     await loadInquiries();
+    window.setInterval(loadInquiries, 30_000);
   } catch (error) { document.getElementById('loading').textContent = error.message; }
 }
 boot();
