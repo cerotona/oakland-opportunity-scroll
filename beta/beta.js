@@ -1,8 +1,7 @@
 import { opportunities } from './catalog.js';
 import { availability, availabilityLabel } from './availability.js';
 import { listingLocation, matchesLocation } from './listing-location.js';
-import { swipeCoverHTML } from './listing-photos.js';
-import { schoolDirectory } from './school-directory.js';
+import { providerMedia } from './provider-media.js';
 
 const $ = id => document.getElementById(id);
 const feed = $('feed');
@@ -16,20 +15,25 @@ function official(url) {
 const link = (url,label,cls='') => official(url)
   ? `<a class="${cls}" href="${esc(official(url))}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : '';
 
+const openNow = (item, now = Date.now()) => availability(item,now)==='open';
+function providerCover(item, first) {
+  const image=providerMedia[item.id];
+  return `<figure class="swipe-cover ${image.logo?'swipe-logo':''}"><img src="./opportunity-media/${esc(image.file)}" alt="${esc(image.alt)}" loading="${first?'eager':'lazy'}" decoding="async"><figcaption>${link(image.page,image.credit)}</figcaption></figure>`;
+}
 function renderFeed() {
   const filters = new FormData($('filters'));
   const now = Date.now();
   const items = opportunities.filter(item =>
     (!filters.get('type') || item.type === filters.get('type')) &&
     (!filters.get('age') || item.ages.includes(Number(filters.get('age')))) &&
-    (!filters.has('open') || availability(item,now)==='open') &&
+    openNow(item,now) &&
     matchesLocation(item.id, String(filters.get('location') ?? ''))
   );
   // Put verified open cards first; others remain explicitly labeled.
   const order = {open:0,upcoming:1,unknown:2,closed:3};
   items.sort((a,b)=>order[availability(a,now)]-order[availability(b,now)]);
   feed.innerHTML = items.length ? items.map((item,index)=>`<article class="card swipe-card" aria-label="${esc(item.title)}">
-  ${swipeCoverHTML(item,index===0)}
+  ${providerCover(item,index===0)}
   <div class="card-content">
     <div class="card-topline"><span class="tag">${esc(category[item.type])}</span><span class="tag secondary">${esc(availabilityLabel(item,now))}</span></div>
     <h1>${esc(item.title)}</h1><div class="org">${esc(item.organization)}</div><p class="summary">${esc(item.summary)}</p>
@@ -39,6 +43,8 @@ function renderFeed() {
   </div></article>`).join('') : '<section class="empty"><div class="empty-inner"><h1>No listings match.</h1><p>Try a nearby city or clear your filters. To see older entries, open the directory.</p><button data-clear type="button">Clear filters</button></div></section>';
   $('swipeControls').hidden = items.length < 2;
   feed.scrollTop = 0;
+  const counts=Object.keys(category).map(type=>`${opportunities.filter(item=>item.type===type && openNow(item,now)).length} ${category[type].toLowerCase()} listings`);
+  $('openCounts').textContent=counts.join(', ');
   $('liveStatus').textContent = `${items.length} listing${items.length===1?'':'s'}`;
 }
 
@@ -54,7 +60,7 @@ function moveCard(direction) {
 
 function details(id) {
   const item=all.get(id);
-  if (!item) return;
+  if (!item || !openNow(item)) return;
   $('details').innerHTML=`<span class="dialog-tag">${esc(category[item.type])} · ${esc(availabilityLabel(item))}</span><h2>${esc(item.title)}</h2>
   <p><strong>${esc(item.organization)}</strong></p>
   <h3>What it is</h3><p>${esc(item.summary)}</p><h3>Who can apply</h3><p>${esc(item.eligibility)}</p>
@@ -65,17 +71,13 @@ function details(id) {
   $('detailsDialog').showModal();
 }
 
-const labels={past:'Past cycle on the sheet · new opening not confirmed',closed:'Closed on the sheet',unverified:'Current opening unverified',college:'College eligibility · check provider'};
 function renderDirectory(){
   const q=$('directoryQuery').value.trim().toLowerCase();
-  const rows=schoolDirectory.filter(row=>row.title.toLowerCase().includes(q));
-  $('directoryCount').textContent=`${rows.length} of ${schoolDirectory.length} spreadsheet entries`;
-  $('directoryRows').innerHTML=rows.map(row=>{
-    const current=all.get(row.listingId);
-    const status=current ? availabilityLabel(current) : labels[row.status];
-    return `<li><strong>${esc(row.title)}</strong><small>${esc(status)}</small>
-    ${current?`<button type="button" data-directory-details="${esc(current.id)}">View current listing</button>`:link(row.url,'Organizer information')}</li>`;
-  }).join('');
+  const current=opportunities.filter(item=>openNow(item));
+  const rows=current.filter(item=>`${item.title} ${item.organization}`.toLowerCase().includes(q));
+  $('directoryCount').textContent=`${rows.length} of ${current.length} open listings`;
+  $('directoryRows').innerHTML=rows.map(item=>`<li><strong>${esc(item.title)}</strong><small>${esc(category[item.type])} · ${esc(availabilityLabel(item))}</small>
+    <button type="button" data-directory-details="${esc(item.id)}">View current listing</button></li>`).join('');
 }
 
 $('filterOpen').addEventListener('click',()=>$('filterDialog').showModal());

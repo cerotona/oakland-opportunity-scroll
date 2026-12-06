@@ -1,5 +1,6 @@
 export function availability(item, now = Date.now()) {
-  const { opensAt, deadlineAt, applicationState } = item;
+  const { opensAt, deadlineAt, verifyBy, applicationState } = item;
+  if (verifyBy && now >= Date.parse(verifyBy)) return "unknown";
   if (deadlineAt && now >= Date.parse(deadlineAt)) return "closed";
   if (opensAt && now < Date.parse(opensAt)) return "upcoming";
   if (applicationState) return applicationState;

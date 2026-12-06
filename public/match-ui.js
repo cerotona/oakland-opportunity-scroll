@@ -20,7 +20,7 @@ function addSearch(query){
     reply.append(element('p','Tell me a type, city, age, or interest, like “paid internships in Oakland” or “remote science internships.”'));
   } else {
     criteria=newCriteria;
-    const result=recommend(criteria);
+    const result=recommend(criteria,{onlyOpen:document.body.hasAttribute("data-open-only")});
     reply.append(element('p',`Looking for: ${labels.join(' · ')}`,'search-label'));
     if(!result.length) reply.append(element('p','No listings match those requirements in our catalog. Try another city, “any location,” or “any pay.”'));
     for(const {item,score,grade,reasons,notes} of result){

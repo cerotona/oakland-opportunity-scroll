@@ -17,3 +17,5 @@
 .feed .swipe-card .card-content{padding-bottom:20px}
 .beta-nav button:focus-visible,.swipe-controls button:focus-visible{outline:3px solid #369474}
 @media(max-width:650px){:root{--beta-header-height:62px}.beta-nav button{min-width:78px}}
+.beta-auth{display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none}
+.swipe-cover.swipe-logo img[src$=".svg"]{object-fit:contain;background:#e5eee7}

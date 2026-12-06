@@ -52,3 +52,24 @@ test('every combined cover resolves to a local asset',async()=>{
     assert.ok((await readFile(new URL('../public/'+source,import.meta.url))).length>50);
   }
 });
+
+test('open-only release has unique application links, provider assets, and binary images',async()=>{
+  const { providerMedia }=await import('../public/provider-media.js');
+  const { createHash }=await import('node:crypto');
+  const now=Date.parse('2026-12-06T21:00:00Z');
+  const active=opportunities.filter(x=>Object.hasOwn(providerMedia,x.id)&&availability(x,now)==='open');
+  assert.deepEqual(['internship','job','scholarship','program'].map(type=>active.filter(i=>i.type===type).length),[2,3,1,3]);
+  assert.equal(new Set(active.map(x=>x.url)).size,active.length);
+  const hashes=new Set();
+  for(const item of active){
+    const {file,page,original}=providerMedia[item.id];
+    assert.equal(new URL(page).protocol,'https:');
+    assert.equal(new URL(original).protocol,'https:');
+    hashes.add(createHash('sha256').update(await readFileFromPublic(file)).digest('hex'));
+  }
+  assert.equal(hashes.size,active.length);
+});
+async function readFileFromPublic(file){
+  const {readFile}=await import('node:fs/promises');
+  return readFile(new URL('../public/opportunity-media/'+file,import.meta.url));
+}

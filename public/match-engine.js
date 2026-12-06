@@ -56,7 +56,7 @@ export function criteriaLabels(c) {
     c.age ? `Age ${c.age}` : null, c.open ? 'Open now' : null, c.topics?.map(t=>t[0].toUpperCase()+t.slice(1)).join(' / '),
   ].filter(Boolean);
 }
-export function recommend(c, {now=Date.now(), limit=3}={}) {
+export function recommend(c, {now=Date.now(), limit=3, onlyOpen=false}={}) {
   if(!criteriaLabels(c).length) return [];
   return opportunities.flatMap(item=>{
     const available=availability(item,now);
@@ -66,7 +66,7 @@ export function recommend(c, {now=Date.now(), limit=3}={}) {
     if(c.age && !item.ages.includes(c.age)) return [];
     if(c.pay==='paid' && !isPaid(item)) return [];
     if(c.pay==='unpaid' && !/\bunpaid\b|\bvolunteer\b/i.test(item.offer)) return [];
-    if(c.open && available!=='open') return [];
+    if((c.open || onlyOpen) && available!=='open') return [];
     const tags=opportunityAttributes[item.id]?.topics || [];
     const topical=(c.topics||[]).filter(topic=>tags.includes(topic));
     const hard=Number(!!c.types?.length)+Number(!!c.location)+Number(!!c.age)+Number(!!c.pay)+Number(!!c.open);
