@@ -15,3 +15,25 @@ export function listingPhotoHTML(id, path = (file) => './photos/'+file) {
   const p=photos[imagesByListing[id]];
   return `<figure class="listing-photo"><img alt="${p.label}" src="${path(p.file)}" loading="lazy" decoding="async" style="object-position:${p.position}"><figcaption>Oakland context photo: ${p.label}. <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.source)}" target="_blank" rel="noopener noreferrer">${p.author}</a> · <a href="https://creativecommons.org/${p.code}/" target="_blank" rel="noopener noreferrer">${p.license}</a> · resized; display cropped</figcaption></figure>`;
 }
+
+const internshipArt = {
+  'kaiser-kp-launch-2027': ['kaiser.png', 'Kaiser Permanente wordmark', 'Image: Kaiser Permanente'],
+  'ucsf-ssrp-2027': ['ucsf.png', 'UCSF Summer Student Research Program logo', 'Image: UCSF'],
+  'berkeley-lab-einr-2027': ['lab.svg', 'Laboratory illustration', 'Illustration: Opportunity Scroll'],
+  ebmud: ['water.svg', 'Water drop illustration', 'Illustration: Opportunity Scroll'],
+  'youth-beat': ['media.svg', 'Video camera illustration', 'Illustration: Opportunity Scroll'],
+  'new-door': ['career.svg', 'Briefcase illustration', 'Illustration: Opportunity Scroll'],
+  curyj: ['community.svg', 'Community illustration', 'Illustration: Opportunity Scroll'],
+};
+const moreContext = {trybe:'garden','rising-sun':'lake','oakland-lifeguard':'lake','oakland-sports-official':'lake'};
+export function swipeCoverHTML(item, eager = false) {
+  const context = imagesByListing[item.id] ?? moreContext[item.id];
+  // IDs and file names below are from trusted local maps, not counselor-entered text.
+  if (context && !item.counselorId) {
+    const p = photos[context];
+    return `<figure class="swipe-cover"><img alt="${p.label}" src="./photos/${p.file}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" style="object-position:${p.position}"><figcaption>Context photo: ${p.label} · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.source)}" target="_blank" rel="noopener noreferrer">${p.author}</a> · <a href="https://creativecommons.org/${p.code}/" target="_blank" rel="noopener noreferrer">${p.license}</a> · cropped</figcaption></figure>`;
+  }
+  const ownArt = Object.hasOwn(internshipArt,item.id) && !item.counselorId ? internshipArt[item.id] : null;
+  const [file, alt, credit] = ownArt ?? ['career.svg', 'Opportunity illustration', 'Illustration: Opportunity Scroll'];
+  return `<figure class="swipe-cover ${file.endsWith('.png') ? 'swipe-logo' : ''}"><img alt="${alt}" src="./opportunity-media/${file}" loading="${eager ? 'eager' : 'lazy'}" decoding="async"><figcaption>${credit}</figcaption></figure>`;
+}

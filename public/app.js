@@ -1,6 +1,6 @@
 import { counselorRequest } from "./counselor-client.js";
 import { listingLocation, matchesLocation, suggestedLocations } from './listing-location.js';
-import { listingPhotoHTML } from './listing-photos.js';
+import { swipeCoverHTML } from './listing-photos.js?v=6';
 import { normalizeProfile, rankOpportunities } from './profile.js';
 import { opportunities, opportunityAttributes } from './catalog.js';
 import { shouldWrapFeed } from './feed-loop.js';
@@ -14,6 +14,28 @@ const state = { counselorPosts: [], location: "", age: "all", type: initialType,
 const feed = document.getElementById("feed");
 const statusRegion = document.getElementById("liveStatus");
 const dialog = document.getElementById("detailsDialog");
+const matchDialog = document.getElementById("matchDialog");
+const matchFrame = document.getElementById("matchFrame");
+for (const button of document.querySelectorAll(".match-launch")) {
+  button.addEventListener("click", () => {
+    if (!matchFrame.hasAttribute("src")) matchFrame.src = "./match.html?view=embedded";
+    matchDialog.showModal();
+  });
+}
+const swipeControls = document.getElementById("swipeControls");
+function moveOpportunity(direction) {
+  const cards = Array.from(feed.querySelectorAll(".card"));
+  if (cards.length < 2) return;
+  const top = feed.getBoundingClientRect().top;
+  const index = cards.reduce((nearest, card, i) =>
+    Math.abs(card.getBoundingClientRect().top - top) < Math.abs(cards[nearest].getBoundingClientRect().top - top) ? i : nearest, 0);
+  const next = index + direction;
+  if (next < 0) return;
+  const target = cards[next % cards.length];
+  feed.scrollTo({top: feed.scrollTop + target.getBoundingClientRect().top - top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+}
+document.getElementById("previousOpportunity").addEventListener("click", () => moveOpportunity(-1));
+document.getElementById("nextOpportunity").addEventListener("click", () => moveOpportunity(1));
 
 function readSaved() {
   try {
@@ -52,7 +74,7 @@ function cardHTML(item, index, allItems) {
   if (item.counselorId) {
     let url;
     try { const parsed = new URL(item.url); if (parsed.protocol === 'https:' && !parsed.username && !parsed.password) url = escapeHTML(parsed.href); } catch {}
-    return `<article class="card" aria-label="${escapeHTML(item.title)}"><div class="card-content">
+    return `<article class="card swipe-card" aria-label="${escapeHTML(item.title)}">${swipeCoverHTML(item,index===0)}<div class="card-content">
       <div class="card-topline"><span class="tag">${escapeHTML(item.type.toUpperCase())}</span><span class="tag secondary">Counselor post</span></div>
       <h1>${escapeHTML(item.title)}</h1><p class="org">Posted by ${escapeHTML(item.counselorName)} · ${escapeHTML(item.organization)}</p>
       <p class="summary">${escapeHTML(item.summary)}</p><div class="facts">
@@ -63,10 +85,9 @@ function cardHTML(item, index, allItems) {
   }
   const recommendation = state.recommendations.find(value => value.opportunityId === item.id);
   const saved = state.saved.has(item.id);
-  return `<article class="card" style="--accent:${item.accent};--bg:${item.bg};--glow:${item.glow}" aria-label="${escapeHTML(item.title)}">
-    <div class="card-art" aria-hidden="true">${escapeHTML(item.art)}</div>
+  return `<article class="card swipe-card" style="--accent:${item.accent};--bg:${item.bg};--glow:${item.glow}" aria-label="${escapeHTML(item.title)}">
+    ${swipeCoverHTML(item,index===0)}
     <div class="card-content"><div class="card-topline"><span class="tag">${item.type === "scholarship" ? "SCHOLARSHIP" : item.type === "job" ? "JOB" : "INTERNSHIP"}</span><span class="tag secondary">${escapeHTML(item.status)}</span></div>
-      ${listingPhotoHTML(item.id)}
       ${recommendation ? `<div class="teacher-note"><strong>Sent by ${escapeHTML(recommendation.teacherName)}</strong><small>Teacher role is self-declared</small>${recommendation.note ? `<span>${escapeHTML(recommendation.note)}</span>` : ""}</div>` : ""}
       <h1>${escapeHTML(item.title)}</h1><div class="org">${escapeHTML(item.organization)}</div><p class="summary">${escapeHTML(item.summary)}</p>
       ${item.matchReason ? `<div class="match-reason">Suggested because: ${escapeHTML(item.matchReason)}</div>` : ""}
@@ -86,6 +107,7 @@ function render(preserveScroll = false) {
   } else if (!items.length) {
     feed.innerHTML = `<section class="empty"><div class="empty-inner"><div class="empty-symbol" aria-hidden="true">✳</div><h1>${state.tab === "saved" ? "Nothing saved yet." : state.tab === "shared" ? "Nothing from teachers yet." : "No matches yet."}</h1><p>${state.tab === "saved" ? "Tap Save on a card to keep it in your account." : state.tab === "shared" ? "Share your code with a trusted teacher to get recommendations here." : state.location ? `No listings in our catalog match ${escapeHTML(state.location)} and your current filters. Try a nearby city, Remote, or clear the filters.` : "Try another age or opportunity type."}</p><button id="emptyAction" type="button">${state.tab === "saved" || state.tab === "shared" ? "Explore opportunities" : "Clear filters"}</button></div></section>`;
   } else { feed.innerHTML = insertSponsor(items, cardHTML, activeSponsor(sponsorCampaigns, state, items.length)); }
+  swipeControls.hidden = feed.querySelectorAll('.swipe-card').length < 2;
   const filter = document.getElementById("filterToggle");
   const hasLocation = state.tab === "feed" && state.type !== "loan" && Boolean(state.location);
   filter.textContent = hasLocation ? 'Filters (1)' : 'Filters';
@@ -241,7 +263,7 @@ let touchStartY = null;
 let touchStartedAtEnd = false;
 feed.addEventListener('touchstart', event => { touchStartY = event.touches[0]?.clientY ?? null; touchStartedAtEnd = shouldWrapFeed({ direction: 1, scrollTop: feed.scrollTop, scrollHeight: feed.scrollHeight, clientHeight: feed.clientHeight, cardCount: feed.querySelectorAll('.card').length }); }, { passive: true });
 feed.addEventListener('touchend', event => { if (touchStartY !== null && touchStartedAtEnd && touchStartY - (event.changedTouches[0]?.clientY ?? touchStartY) > 50) wrapIfNeeded(1); touchStartY = null; }, { passive: true });
-feed.addEventListener('keydown', event => { if (['ArrowDown', 'PageDown', ' '].includes(event.key) && event.target === feed) { if (wrapIfNeeded(1)) event.preventDefault(); } });
+feed.addEventListener('keydown', event => { if (['ArrowDown','PageDown',' ','ArrowUp','PageUp'].includes(event.key) && event.target === feed && !swipeControls.hidden) { event.preventDefault(); moveOpportunity(event.key === 'ArrowUp' || event.key === 'PageUp' || event.shiftKey ? -1 : 1); } });
 async function loadRecommendations() {
   const response = await fetch('/api/recommendations', { cache: 'no-store' });
   if (response.ok) state.recommendations = (await response.json()).recommendations || [];

@@ -105,3 +105,70 @@ button:focus-visible, a:focus-visible, select:focus-visible, .feed:focus-visible
 
 .matcher-link{display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none}
 @media(max-width:430px){.topbar .brand-mark{display:none}.topbar .brand{max-width:95px}.topbar-right{gap:5px}.topbar-right .profile-trigger{padding-inline:8px}.matcher-link{font-size:13px!important}}
+
+/* Image-first swipe stage. Keep the light shell, put the listing on one screen. */
+.feed { --feed-header:68px; --feed-footer:68px; }
+.feed .swipe-card {
+  height:100dvh;min-height:100dvh;padding:0;position:relative;overflow:hidden;
+  display:block;isolation:isolate;scroll-snap-align:start;scroll-snap-stop:always;
+}
+.feed .swipe-card .swipe-cover,.feed .swipe-card .card-content {
+  position:absolute;inset-inline:0;width:min(100%,520px);margin-inline:auto;
+}
+.swipe-cover {
+  inset-block:var(--feed-header) var(--feed-footer);margin-block:0;
+  overflow:hidden;background:#1d3b32;border-radius:16px;color:white;
+}
+.swipe-cover img{width:100%;height:60%;display:block;object-fit:cover;object-position:center}
+.swipe-cover.swipe-logo img{height:38%;object-fit:contain;object-position:center top;padding:42px clamp(38px,9vw,110px) 25px;background:#e5eee7}
+.swipe-cover::after{content:"";position:absolute;inset:21% 0 0;background:linear-gradient(180deg,transparent 0%,#10221b 60%);pointer-events:none}
+.swipe-cover figcaption{position:absolute;z-index:2;top:12px;left:12px;right:12px;width:fit-content;max-width:calc(100% - 24px);background:#10221be8;color:#fff;border-radius:6px;padding:4px 8px;font-size:11px;line-height:1.35}
+.swipe-cover figcaption a{color:inherit;text-underline-offset:2px}
+.feed .swipe-card .card-content {
+  bottom:var(--feed-footer);max-height:calc(100% - var(--feed-header) - var(--feed-footer) - 48px);
+  z-index:3;padding:clamp(16px,4vh,32px) clamp(16px,5vw,29px) 20px;overflow:auto;
+  background:linear-gradient(0deg,#10221b 54%,#10221bf5 79%,#10221bd9 100%);
+  border:0;border-radius:0 0 16px 16px;color:#fff;scrollbar-width:thin;
+}
+.feed .swipe-card h1 {color:#fff;font-size:clamp(26px,5.5vw,39px);margin:10px 0 4px;line-height:1.08}
+.swipe-card .org,.feed .swipe-card .summary,.swipe-card .source-line {color:#e4eee7}
+.feed .swipe-card .summary{font-size:16px;margin:8px 0 10px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.swipe-card .match-reason,.swipe-card .teacher-note{background:#233b31;color:#fff;border:1px solid #5c7768;line-height:1.35}
+.swipe-card .match-reason{margin:7px 0;font-size:13px}
+.swipe-card .facts{margin:8px 0;gap:5px}
+.swipe-card .fact{font-size:12px;padding:4px 7px;color:#f4fff7;background:#233b31;border-color:#5c7768}
+.swipe-card .fact b {font-size:11px;color:#c4eccb}
+.swipe-card .actions{gap:6px}
+.swipe-card .primary-action{background:#c3f2ce;color:#12291e}
+.swipe-card .secondary-action,.swipe-card .save-action{background:#1c342a;color:#fff;border-color:#769187}
+.swipe-card .save-action[aria-pressed="true"]{background:#e7f3e9;color:#20513f}
+.swipe-card .primary-action,.swipe-card .secondary-action,.swipe-card .save-action {font-size:13px;min-height:42px;padding-inline:12px}
+.swipe-card .next-actions{margin-top:8px}
+.swipe-card .next-actions a,.swipe-card .source-line a{color:#c4eccb}
+.feed .swipe-card .source-line{margin-top:7px;font-size:11px}
+.swipe-card :is(a,button):focus-visible{outline-color:#ddf8c7}
+.swipe-controls{position:fixed;z-index:26;top:50%;left:calc(50% + min(280px,43vw));transform:translateY(-50%);display:grid;gap:10px}
+.swipe-controls[hidden]{display:none}
+.swipe-controls button{width:46px;height:46px;border-radius:50%;border:1px solid #a8c1b0;background:#fff;color:#185b43;font:700 22px/1 system-ui}
+.topbar .matcher-link,.bottom-nav .chat-nav{background:#185b43;color:#fff;font-weight:800}
+.bottom-nav .chat-nav{border-radius:10px;white-space:nowrap;padding:4px 10px;order:-1;margin-inline-start:6px}
+.bottom-nav .chat-nav:hover{color:white;background:#124632}
+.match-dialog{border:0;border-radius:18px;width:min(640px,calc(100% - 16px));height:min(86dvh,780px);max-height:none;padding:0;background:#fff;color:#162b21;overflow:hidden}
+.match-dialog::backdrop{background:#0f201aca}
+.match-dialog>header{height:53px;display:flex;justify-content:space-between;align-items:center;padding:0 12px 0 20px;background:#185b43;color:white}
+.match-dialog>header button{border:0;border-radius:50%;width:40px;height:40px;background:#ffffff26;color:white;font-size:24px}
+.match-dialog iframe{display:block;border:0;width:100%;height:calc(100% - 53px)}
+@media(max-width:650px) {
+  .feed{--feed-header:62px}
+  .feed .swipe-card{padding:0}
+  .swipe-cover,.feed .swipe-card .card-content{border-radius:0}
+  .swipe-controls{display:none}
+  .topbar .matcher-link{display:none}
+  .bottom-nav{justify-content:flex-start}
+  .bottom-nav .chat-nav{position:sticky;left:6px;z-index:2}
+}
+@media(max-width:480px),(max-height:850px) {
+  .swipe-card .match-reason{display:none}
+  .feed .swipe-card .card-content{padding-block:12px}
+  .feed .swipe-card .source-line{margin-top:4px}
+}

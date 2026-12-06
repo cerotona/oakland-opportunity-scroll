@@ -13,3 +13,15 @@ test('catalog entries are distinct, sourced, and shareable by teachers', () => {
     assert.ok(opportunityIds.has(item.id), `teacher route missing ${item.id}`);
   }
 });
+
+test("every internship has a local, labeled swipe cover", async () => {
+  const { swipeCoverHTML } = await import("../public/listing-photos.js");
+  const { access } = await import("node:fs/promises");
+  for (const item of opportunities.filter(item => item.type === "internship")) {
+    const html = swipeCoverHTML(item);
+    assert.match(html, /<figcaption>(Context photo|Image|Illustration):/);
+    const src = html.match(/<img[^>]* src="([^"]+)"/)?.[1];
+    assert.match(src, /^\.\/(photos|opportunity-media)\//);
+    await access(new URL("../public/" + src.slice(2), import.meta.url));
+  }
+});
