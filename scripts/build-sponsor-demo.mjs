@@ -6,13 +6,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const embedPhoto=file=>'data:image/webp;base64,'+readFileSync(new URL('../public/photos/'+file,import.meta.url)).toString('base64');
 const card=i=>`<article class="card" aria-label="${esc(i.title)}" style="--accent:${i.accent};--bg:${i.bg};--glow:${i.glow}">
 <div class="card-art" aria-hidden="true">${esc(i.art)}</div><div class="card-content">
-<div class="card-topline"><span class="tag">${esc(i.type.toUpperCase())}</span></div>
+<div class="card-topline"><span class="tag">${esc(i.type.toUpperCase())}</span><span class="tag secondary">${esc(i.status)}</span></div>
 ${listingPhotoHTML(i.id,embedPhoto)}<h1>${esc(i.title)}</h1><div class="org">${esc(i.organization)}</div><p class="summary">${esc(i.summary)}</p>
 <div class="facts"><span class="fact"><b>WHO</b> ${esc(i.ageLabel)}</span><span class="fact"><b>WHAT</b> ${esc(i.offer)}</span></div>
 <div class="actions"><a class="primary-action" href="${esc(i.url)}" rel="noopener noreferrer" target="_blank">Official source</a></div>
 <p class="source-line">Confirm current details with the provider.</p></div></article>`;
 const jobs=opportunities.filter(i=>i.type==='job');
-const list=[opportunities[0],opportunities[2],jobs[0],opportunities[1],opportunities[3],...jobs.slice(1,3),jobs.find(i=>i.id==='east-bay-parks-jobs')].filter(Boolean);
+const summer2027=opportunities.filter(i=>["kaiser-kp-launch-2027","ucsf-ssrp-2027","berkeley-lab-einr-2027"].includes(i.id));
+const list=[opportunities[0],opportunities[2],jobs[0],opportunities[1],opportunities[3],...jobs.slice(1,3),jobs.find(i=>i.id==='east-bay-parks-jobs'),...summer2027].filter(Boolean);
 const output=process.argv[2] || 'Opportunity_Scroll_Preview.html';
 writeFileSync(output,`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
