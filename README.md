@@ -24,3 +24,8 @@ Requires Node.js 22.13 or newer. Install dependencies with `npm run install:ci`,
 The app stores accounts, messages, drafts, and tracker entries in the Sites D1 database. The schema is in `db/schema.ts` and migrations are in `drizzle/`. When adding a migration to a local Worker preview, build first, then apply each pending SQL file in order with Wrangler's local D1 execute command. Production migrations are applied by the Sites publish workflow.
 
 The Sites project ID and D1 binding are recorded in `.openai/hosting.json`. Publish with the Sites source repository and version workflow; do not commit local `.sites-runtime/`, `.wrangler/`, or credentials.
+
+## Sponsored feed pilot (unpublished)
+
+Build the self-contained, no-login demo with `node scripts/build-sponsor-demo.mjs Opportunity_Scroll_Preview.html`.
+The demo contains a fictional advertiser. The production list in `public/sponsor-pilot.js` is intentionally empty, so it serves no ads unless a reviewed campaign is explicitly added. A campaign requires an approved advertiser name, title, description, offer, HTTPS destination, and start and end timestamps no more than 30 days apart. Only the unfiltered Explore feed shows a paid card, after the second regular listing. Regular listing order stays the same. Sponsor cards do not access student profile data. No click telemetry, payments, or advertiser accounts are included.

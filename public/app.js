@@ -1,6 +1,8 @@
+import { listingPhotoHTML } from './listing-photos.js';
 import { normalizeProfile, rankOpportunities } from './profile.js';
 import { opportunities, opportunityAttributes } from './catalog.js';
 import { shouldWrapFeed } from './feed-loop.js';
+import { activeSponsor, insertSponsor, sponsorCampaigns } from './sponsor-pilot.js';
 import { loanGuide } from './loan-guide.js';
 
 const storageKey = "oakland-opportunity-saved-v1";
@@ -46,6 +48,7 @@ function cardHTML(item, index, allItems) {
   return `<article class="card" style="--accent:${item.accent};--bg:${item.bg};--glow:${item.glow}" aria-label="${escapeHTML(item.title)}">
     <div class="card-art" aria-hidden="true">${escapeHTML(item.art)}</div>
     <div class="card-content"><div class="card-topline"><span class="tag">${item.type === "scholarship" ? "SCHOLARSHIP" : item.type === "job" ? "JOB" : "INTERNSHIP"}</span><span class="tag secondary">${escapeHTML(item.status)}</span></div>
+      ${listingPhotoHTML(item.id)}
       ${recommendation ? `<div class="teacher-note"><strong>Sent by ${escapeHTML(recommendation.teacherName)}</strong><small>Teacher role is self-declared</small>${recommendation.note ? `<span>${escapeHTML(recommendation.note)}</span>` : ""}</div>` : ""}
       <h1>${escapeHTML(item.title)}</h1><div class="org">${escapeHTML(item.organization)}</div><p class="summary">${escapeHTML(item.summary)}</p>
       ${item.matchReason ? `<div class="match-reason">Suggested because: ${escapeHTML(item.matchReason)}</div>` : ""}
@@ -64,7 +67,7 @@ function render(preserveScroll = false) {
     feed.innerHTML = loanGuide.map(loanCardHTML).join('');
   } else if (!items.length) {
     feed.innerHTML = `<section class="empty"><div class="empty-inner"><div class="empty-symbol" aria-hidden="true">✳</div><h1>${state.tab === "saved" ? "Nothing saved yet." : state.tab === "shared" ? "Nothing from teachers yet." : "No matches yet."}</h1><p>${state.tab === "saved" ? "Tap Save on a card to keep it in your account." : state.tab === "shared" ? "Share your code with a trusted teacher to get recommendations here." : "Try another age or opportunity type."}</p><button id="emptyAction" type="button">${state.tab === "saved" || state.tab === "shared" ? "Explore opportunities" : "Clear filters"}</button></div></section>`;
-  } else { feed.innerHTML = items.map((item, index) => cardHTML(item, index, items)).join(""); }
+  } else { feed.innerHTML = insertSponsor(items, cardHTML, activeSponsor(sponsorCampaigns, state, items.length)); }
   feed.scrollTop = preserveScroll ? previousScroll : 0;
   document.getElementById("savedCount").textContent = state.saved.size;
   document.getElementById("savedCount").hidden = state.saved.size === 0;
