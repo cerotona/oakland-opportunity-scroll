@@ -6,8 +6,8 @@ export const pilotExample = {
   offer: 'Illustrative example only. No registration or payment.',
 };
 const escape = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-export function activeSponsor(campaigns, {tab, type, age}, matchCount, now = Date.now()) {
-  if (tab !== 'feed' || type !== 'all' || age !== 'all' || matchCount < 3) return null;
+export function activeSponsor(campaigns, {tab, type, age, location}, matchCount, now = Date.now()) {
+  if (tab !== 'feed' || type !== 'all' || age !== 'all' || location || matchCount < 3) return null;
   for (const c of campaigns) {
     if (!c || c.approved !== true || ![c.id,c.advertiser,c.title,c.description,c.offer,c.url,c.startsAt,c.endsAt].every(v => typeof v === 'string' && v.trim())) continue;
     const start = Date.parse(c.startsAt), end = Date.parse(c.endsAt);

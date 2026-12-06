@@ -29,3 +29,11 @@ The Sites project ID and D1 binding are recorded in `.openai/hosting.json`. Publ
 
 Build the self-contained, no-login demo with `node scripts/build-sponsor-demo.mjs Opportunity_Scroll_Preview.html`.
 The demo contains a fictional advertiser. The production list in `public/sponsor-pilot.js` is intentionally empty, so it serves no ads unless a reviewed campaign is explicitly added. A campaign requires an approved advertiser name, title, description, offer, HTTPS destination, and start and end timestamps no more than 30 days apart. Only the unfiltered Explore feed shows a paid card, after the second regular listing. Regular listing order stays the same. Sponsor cards do not access student profile data. No click telemetry, payments, or advertiser accounts are included.
+
+## Location search
+
+Explore filters accept a city, a supported region, or Remote. Searches run only in the current browser session: no GPS, account changes, or analytics. Results are limited to known locations in the local catalog; no external jobs search runs. Multi-site programs show the location caveat on the card.
+
+- [UCSF SSRP placement FAQ](https://summerstudents.ucsf.edu/frequently-asked-questions-0)
+- [Berkeley Lab 2027 hybrid and virtual placements](https://k12education.lbl.gov/programs/high-school/experiences-in-research/einr-mentoring)
+- [Kaiser Permanente Northern California program information](https://kplaunch.kaiserpermanente.org/high-school-program/)

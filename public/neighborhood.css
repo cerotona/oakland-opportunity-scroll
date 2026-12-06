@@ -94,3 +94,11 @@ button:focus-visible, a:focus-visible, select:focus-visible, .feed:focus-visible
 .listing-photo figcaption{font-size:12px;line-height:1.45;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere}
 .listing-photo figcaption a{color:var(--forest);text-underline-offset:2px}
 @media(max-width:650px){.listing-photo img{height:132px}}
+
+.filter-panel{max-height:calc(100dvh - 100px);overflow:auto}
+.location-form{margin:0 0 18px;padding:0 0 16px;border-bottom:1px solid var(--line)}
+.location-controls{display:flex;gap:8px}
+.location-controls input{width:100%;min-width:0;min-height:44px;font:inherit;padding:8px 10px;border:1px solid #a8baae;border-radius:8px;background:white;color:var(--ink)}
+.location-controls button{min-height:44px;border:0;border-radius:8px;background:var(--forest);color:white;padding:0 12px;font-weight:700}
+.location-form p{font-size:14px;line-height:1.4;color:var(--muted);margin:8px 0}
+.location-form #clearLocation{background:none;border:0;color:var(--forest);text-decoration:underline;padding:6px 0;font-size:14px}

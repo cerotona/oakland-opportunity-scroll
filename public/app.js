@@ -1,3 +1,4 @@
+import { listingLocation, matchesLocation, suggestedLocations } from './listing-location.js';
 import { listingPhotoHTML } from './listing-photos.js';
 import { normalizeProfile, rankOpportunities } from './profile.js';
 import { opportunities, opportunityAttributes } from './catalog.js';
@@ -8,7 +9,7 @@ import { loanGuide } from './loan-guide.js';
 const storageKey = "oakland-opportunity-saved-v1";
 const initialTab = location.hash === "#for-you" ? "shared" : location.hash === "#saved" ? "saved" : "feed";
 const initialType = location.hash === "#loans" ? "loan" : "all";
-const state = { age: "all", type: initialType, tab: initialTab, saved: new Set(), profile: null, account: null, recommendations: [] };
+const state = { location: "", age: "all", type: initialType, tab: initialTab, saved: new Set(), profile: null, account: null, recommendations: [] };
 const feed = document.getElementById("feed");
 const statusRegion = document.getElementById("liveStatus");
 const dialog = document.getElementById("detailsDialog");
@@ -30,7 +31,7 @@ function filteredOpportunities() {
   const sharedIds = new Set(state.recommendations.map(item => item.opportunityId));
   const prioritized = state.tab === "feed" ? [...ordered].sort((a, b) => Number(sharedIds.has(b.id)) - Number(sharedIds.has(a.id))) : ordered;
   const categoryMatches = item => state.type === "all" || (state.type === "loan" && state.tab !== "feed") || item.type === state.type;
-  return prioritized.filter(item => (state.age === "all" || item.ages.includes(Number(state.age))) && categoryMatches(item) && (state.tab !== "saved" || state.saved.has(item.id)) && (state.tab !== "shared" || sharedIds.has(item.id)));
+  return prioritized.filter(item => (state.age === "all" || item.ages.includes(Number(state.age))) && categoryMatches(item) && (state.tab !== "feed" || matchesLocation(item.id, state.location)) && (state.tab !== "saved" || state.saved.has(item.id)) && (state.tab !== "shared" || sharedIds.has(item.id)));
 }
 function loanCardHTML(item, index) {
   return `<article class="card loan-card" style="--accent:${item.accent};--bg:${item.bg};--glow:${item.glow}" aria-label="${escapeHTML(item.title)}">
@@ -52,7 +53,7 @@ function cardHTML(item, index, allItems) {
       ${recommendation ? `<div class="teacher-note"><strong>Sent by ${escapeHTML(recommendation.teacherName)}</strong><small>Teacher role is self-declared</small>${recommendation.note ? `<span>${escapeHTML(recommendation.note)}</span>` : ""}</div>` : ""}
       <h1>${escapeHTML(item.title)}</h1><div class="org">${escapeHTML(item.organization)}</div><p class="summary">${escapeHTML(item.summary)}</p>
       ${item.matchReason ? `<div class="match-reason">Suggested because: ${escapeHTML(item.matchReason)}</div>` : ""}
-      <div class="facts"><span class="fact"><b>WHO</b> ${escapeHTML(item.ageLabel)}</span><span class="fact"><b>WHAT</b> ${escapeHTML(item.offer)}</span></div>
+      <div class="facts"><span class="fact"><b>WHO</b> ${escapeHTML(item.ageLabel)}</span><span class="fact"><b>WHAT</b> ${escapeHTML(item.offer)}</span>${listingLocation(item.id) ? `<span class="fact"><b>WHERE</b> ${escapeHTML(listingLocation(item.id))}</span>` : ""}</div>
       <div class="actions"><button class="primary-action details-action" type="button" data-id="${item.id}">See details</button><a class="secondary-action" href="${item.url}" target="_blank" rel="noopener noreferrer" aria-label="Open official source for ${escapeHTML(item.title)}">Official source</a><button class="save-action" type="button" data-id="${item.id}" aria-pressed="${saved}" aria-label="${saved ? "Remove from" : "Add to"} saved opportunities">${saved ? "♥ Saved" : "♡ Save"}</button></div>
       <div class="next-actions"><a href="/writer.html?opportunity=${encodeURIComponent(item.id)}">Write a draft</a><a href="/tracker.html?opportunity=${encodeURIComponent(item.id)}">Track this</a></div>
       <div class="source-line">Source: <a href="${item.url}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.source)}</a> · Checked ${item.checked}</div>
@@ -66,8 +67,13 @@ function render(preserveScroll = false) {
   } else if (state.tab === "feed" && state.type === "loan") {
     feed.innerHTML = loanGuide.map(loanCardHTML).join('');
   } else if (!items.length) {
-    feed.innerHTML = `<section class="empty"><div class="empty-inner"><div class="empty-symbol" aria-hidden="true">✳</div><h1>${state.tab === "saved" ? "Nothing saved yet." : state.tab === "shared" ? "Nothing from teachers yet." : "No matches yet."}</h1><p>${state.tab === "saved" ? "Tap Save on a card to keep it in your account." : state.tab === "shared" ? "Share your code with a trusted teacher to get recommendations here." : "Try another age or opportunity type."}</p><button id="emptyAction" type="button">${state.tab === "saved" || state.tab === "shared" ? "Explore opportunities" : "Clear filters"}</button></div></section>`;
+    feed.innerHTML = `<section class="empty"><div class="empty-inner"><div class="empty-symbol" aria-hidden="true">✳</div><h1>${state.tab === "saved" ? "Nothing saved yet." : state.tab === "shared" ? "Nothing from teachers yet." : "No matches yet."}</h1><p>${state.tab === "saved" ? "Tap Save on a card to keep it in your account." : state.tab === "shared" ? "Share your code with a trusted teacher to get recommendations here." : state.location ? `No listings in our catalog match ${escapeHTML(state.location)} and your current filters. Try a nearby city, Remote, or clear the filters.` : "Try another age or opportunity type."}</p><button id="emptyAction" type="button">${state.tab === "saved" || state.tab === "shared" ? "Explore opportunities" : "Clear filters"}</button></div></section>`;
   } else { feed.innerHTML = insertSponsor(items, cardHTML, activeSponsor(sponsorCampaigns, state, items.length)); }
+  const filter = document.getElementById("filterToggle");
+  const hasLocation = state.tab === "feed" && state.type !== "loan" && Boolean(state.location);
+  filter.textContent = hasLocation ? 'Filters (1)' : 'Filters';
+  filter.setAttribute('aria-label', hasLocation ? `Open filters. Location: ${state.location}` : 'Open filters');
+  document.getElementById("clearLocation").hidden = !state.location;
   feed.scrollTop = preserveScroll ? previousScroll : 0;
   document.getElementById("savedCount").textContent = state.saved.size;
   document.getElementById("savedCount").hidden = state.saved.size === 0;
@@ -83,7 +89,7 @@ function render(preserveScroll = false) {
 function showDetails(id) {
   const item = opportunities.find(value => value.id === id);
   if (!item) return;
-  document.getElementById("dialogContent").innerHTML = `<span class="dialog-tag">${item.type === "scholarship" ? "SCHOLARSHIP" : item.type === "job" ? "JOB" : "INTERNSHIP"}</span><h2>${escapeHTML(item.title)}</h2><p><strong>${escapeHTML(item.organization)}</strong> · ${escapeHTML(item.ageLabel)}</p><h3>What it is</h3><p>${escapeHTML(item.summary)}</p><h3>Who can apply</h3><p>${escapeHTML(item.eligibility)}</p><h3>Your next step</h3><p>${escapeHTML(item.nextStep)}</p><a class="primary-action" href="${item.url}" target="_blank" rel="noopener noreferrer">Open official source</a><p class="source-line">Checked ${item.checked}. Confirm current details with the organization.</p>`;
+  document.getElementById("dialogContent").innerHTML = `<span class="dialog-tag">${item.type === "scholarship" ? "SCHOLARSHIP" : item.type === "job" ? "JOB" : "INTERNSHIP"}</span><h2>${escapeHTML(item.title)}</h2><p><strong>${escapeHTML(item.organization)}</strong> · ${escapeHTML(item.ageLabel)}</p>${listingLocation(item.id) ? `<p><strong>Location:</strong> ${escapeHTML(listingLocation(item.id))}</p>` : ""}<h3>What it is</h3><p>${escapeHTML(item.summary)}</p><h3>Who can apply</h3><p>${escapeHTML(item.eligibility)}</p><h3>Your next step</h3><p>${escapeHTML(item.nextStep)}</p><a class="primary-action" href="${item.url}" target="_blank" rel="noopener noreferrer">Open official source</a><p class="source-line">Checked ${item.checked}. Confirm current details with the organization.</p>`;
   dialog.showModal();
 }
 function setTab(tab) { state.tab = tab; render(); }
@@ -94,7 +100,24 @@ document.getElementById("aboutTab").addEventListener("click", () => { setTab("ab
 document.getElementById("ageSelect").addEventListener("change", event => { state.age = event.target.value; state.tab = "feed"; render(); });
 document.querySelector(".segmented").addEventListener("click", event => { const button = event.target.closest("button[data-type]"); if (!button) return; state.type = button.dataset.type; document.querySelectorAll(".segmented button").forEach(value => value.classList.toggle("active", value === button)); state.tab = "feed"; render(); });
 const panel = document.getElementById("filterPanel");
-function toggleFilters(open) { panel.hidden = !open; document.getElementById("filterToggle").setAttribute("aria-expanded", String(open)); if (open) document.getElementById("ageSelect").focus(); else document.getElementById("filterToggle").focus(); }
+const locationInput = document.getElementById("locationInput");
+document.getElementById("locationSuggestions").replaceChildren(...suggestedLocations.map(location => new Option(location, location)));
+document.getElementById("locationForm").addEventListener("submit", event => {
+  event.preventDefault();
+  state.location = locationInput.value.trim();
+  state.tab = "feed";
+  if (state.type === "loan") state.type = "all";
+  render();
+  toggleFilters(false);
+  statusRegion.textContent = state.location ? `Showing ${filteredOpportunities().length} opportunities for ${state.location}` : "All locations";
+});
+document.getElementById("clearLocation").addEventListener("click", () => {
+  state.location = "";
+  locationInput.value = "";
+  render();
+  locationInput.focus();
+});
+function toggleFilters(open) { panel.hidden = !open; document.getElementById("filterToggle").setAttribute("aria-expanded", String(open)); if (open) locationInput.focus(); else document.getElementById("filterToggle").focus(); }
 document.getElementById("filterToggle").addEventListener("click", () => toggleFilters(panel.hidden));
 document.getElementById("filterClose").addEventListener("click", () => toggleFilters(false));
 document.getElementById("dialogClose").addEventListener("click", () => dialog.close());
@@ -103,7 +126,7 @@ feed.addEventListener("click", event => {
   const details = event.target.closest(".details-action"); if (details) { showDetails(details.dataset.id); return; }
   const save = event.target.closest(".save-action"); if (save) { const id = save.dataset.id; const wasSaved = state.saved.has(id); if (wasSaved) state.saved.delete(id); else state.saved.add(id); statusRegion.textContent = wasSaved ? "Opportunity removed from saved" : "Opportunity saved"; render(true); persistProfile().catch(() => { if (wasSaved) state.saved.add(id); else state.saved.delete(id); render(true); statusRegion.textContent = "Could not save. Please try again."; }); return; }
   if (event.target.closest(".loop-cue")) { loopToStart(); return; }
-  if (event.target.closest("#emptyAction")) { if (state.tab === "saved" || state.tab === "shared") state.tab = "feed"; else { state.age = "all"; state.type = "all"; document.getElementById("ageSelect").value = "all"; document.querySelectorAll(".segmented button").forEach(value => value.classList.toggle("active", value.dataset.type === "all")); } render(); }
+  if (event.target.closest("#emptyAction")) { if (state.tab === "saved" || state.tab === "shared") state.tab = "feed"; else { state.location = ""; locationInput.value = ""; state.age = "all"; state.type = "all"; document.getElementById("ageSelect").value = "all"; document.querySelectorAll(".segmented button").forEach(value => value.classList.toggle("active", value.dataset.type === "all")); } render(); }
   if (event.target.closest("#backToFeed")) { event.preventDefault(); setTab("feed"); }
 });
 const gate = document.getElementById('profileGate');
