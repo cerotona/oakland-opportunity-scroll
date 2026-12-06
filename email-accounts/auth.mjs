@@ -119,6 +119,69 @@ async function draftAPI(request,db,hash,now){
  AND (SELECT COUNT(*) FROM scroll_teacher_drafts WHERE account_id=a.id)<50`).bind(id,title,category,applyUrl,summary,now,hash,now).run();
  return result.meta.changes===1?json({ok:true},201):json({error:'Could not save the draft. Each teacher can keep up to 50 drafts.'},409);
 }
+// Native TeacherDesk: ported from Emari’s inbox without old auth or profile sharing defaults.
+const inquiryTTL=90*24*60*60*1000;
+const teacherCode=/^C-[A-F0-9]{20}$/;
+const validInquiryId=id=>typeof id==='string'&&/^[a-f0-9-]{36}$/.test(id);
+async function teacherDesk(path,request,db,origin,now,isOpen,env){
+ const method=request.method;
+ if(method!=='GET'&&request.headers.get('origin')!==origin)return json({error:'Use the Opportunity Scroll page to continue.'},403);
+ const account=await member(request,db,now);
+ if(!account)return json({error:'Sign in to continue.'},401);
+ const session=[digest(sessionToken(request)),now];
+ if(path==='teacher-code'){
+  if(account.role!=='teacher')return json({error:'Teacher access required.'},403);
+  if(!['GET','POST'].includes(method))return json({error:'Not found.'},404);
+  if(method==='POST'){
+   if(!await allowed(db,env.SCROLL_RATE_SECRET,'teacherdesk-code',account.id,8,now))return json({error:'Try again in a few minutes.'},429);
+   const code='C-'+randomBytes(10).toString('hex').toUpperCase();
+   return json({code:(await db.prepare(`INSERT INTO scroll_teacherdesk_codes(account_id,code)
+     SELECT a.id,? FROM scroll_accounts a WHERE a.id=(${teacherSession}) ON CONFLICT(account_id) DO NOTHING RETURNING code`).bind(code,...session).first())?.code
+     ??(await db.prepare(`SELECT code FROM scroll_teacherdesk_codes WHERE account_id=(${teacherSession})`).bind(...session).first())?.code??null});
+  }
+  return json({code:(await db.prepare(`SELECT code FROM scroll_teacherdesk_codes WHERE account_id=(${teacherSession})`).bind(...session).first())?.code??null});
+ }
+ if(method==='GET'){
+  const teacher=account.role==='teacher';
+  const {results}=await db.prepare(`SELECT id,opportunity_id AS opportunityId,message,reviewed,created_at AS createdAt,
+   ${teacher?'shared_context AS shared':'NULL AS shared'} FROM scroll_teacherdesk_inquiries WHERE
+   ${teacher?'teacher_id':'student_id'}=(${teacher?teacherSession:studentSession}) AND expires_at>? ORDER BY created_at DESC,id LIMIT 50`).bind(...session,now).all();
+  return json({inquiries:results.map(({shared,...row})=>({...row,reviewed:Boolean(row.reviewed),shared:shared?JSON.parse(shared):null}))});
+ }
+ if(!['POST','PATCH','DELETE'].includes(method))return json({error:'Not found.'},404);
+ const body=await readJSON(request);
+ if(method==='PATCH'||method==='DELETE'){
+  if(!validInquiryId(body?.id))return json({error:'Invalid inquiry.'},400);
+  const teacher=method==='PATCH';
+  if(account.role!==(teacher?'teacher':'student'))return json({error:'This action is not available for your account.'},403);
+  const result=await db.prepare(`${teacher?'UPDATE scroll_teacherdesk_inquiries SET reviewed=1':'DELETE FROM scroll_teacherdesk_inquiries'}
+   WHERE id=? AND ${teacher?'teacher_id':'student_id'}=(${teacher?teacherSession:studentSession}) AND expires_at>?`)
+   .bind(body.id,...session,now).run();
+  return result.meta.changes===1?json({ok:true}):json({error:'Inquiry not found.'},404);
+ }
+ if(account.role!=='student')return json({error:'Use a student account to ask a counselor.'},403);
+ if(!await allowed(db,env.SCROLL_RATE_SECRET,'teacherdesk-inquiry',account.id,5,now))return json({error:'Try again in a few minutes.'},429);
+ const code=typeof body?.code==='string'?body.code.trim().toUpperCase():'';
+ const message=typeof body?.message==='string'?body.message.trim():'';
+ const id=body?.opportunityId;
+ if(!body||Object.keys(body).some(k=>!['code','message','opportunityId','shareContext'].includes(k))||
+ !teacherCode.test(code)||!message||message.length>500||typeof body.shareContext!=='boolean')return json({error:'Enter the teacher code and a question of 500 characters or fewer.'},400);
+ if(typeof id!=='string'||!isOpen(id,now))return json({error:'That opportunity is no longer in the open catalog.'},400);
+ let shared=null;
+ if(body.shareContext){
+  const profile=await db.prepare(`SELECT grade,age_range,career_interests FROM scroll_student_profiles WHERE account_id=(${studentSession})`).bind(...session).first();
+  if(profile)shared=JSON.stringify({grade:profile.grade,ageRange:profile.age_range,careerInterests:JSON.parse(profile.career_interests)});
+ }
+ await db.prepare('DELETE FROM scroll_teacherdesk_inquiries WHERE expires_at<=?').bind(now).run();
+ const result=await db.prepare(`INSERT INTO scroll_teacherdesk_inquiries(id,teacher_id,student_id,opportunity_id,message,shared_context,created_at,expires_at)
+  SELECT ?,c.account_id,a.id,?,?,?,?,? FROM scroll_teacherdesk_codes c JOIN scroll_accounts teacher ON c.account_id=teacher.id
+  JOIN scroll_verified_teachers t ON t.email=teacher.email CROSS JOIN scroll_accounts a
+  WHERE c.code=? AND a.id=(${studentSession}) AND a.id<>c.account_id
+  AND (SELECT COUNT(*) FROM scroll_teacherdesk_inquiries WHERE student_id=a.id)<50
+  AND (SELECT COUNT(*) FROM scroll_teacherdesk_inquiries WHERE teacher_id=c.account_id)<250`)
+  .bind(randomUUID(),id,message,shared,now,now+inquiryTTL,code,...session).run();
+ return result.meta.changes===1?json({ok:true},201):json({error:'Could not send this inquiry. Check the code with your teacher or try again later.'},400);
+}
 async function profileAPI(request,db,hash,now){
  if(!['GET','POST','DELETE'].includes(request.method))return json({error:'Not found.'},404);
  if(request.method==='GET'){
@@ -149,11 +212,12 @@ async function sendMail(env,{email,link,purpose}){
  })});
  if(!r.ok)throw new Error('Email could not be delivered.');
 }
-export async function accountAPI(request,env,{now=Date.now(),deliver=sendMail}={}){
+export async function accountAPI(request,env,{now=Date.now(),deliver=sendMail,isOpen=()=>false}={}){
  const url=new URL(request.url), path=url.pathname.slice('/api/scroll-account/'.length);
  const origin=emailConfig(env);
  if(!origin||url.origin!==origin)return json({error:'Email accounts aren’t enabled on this site.'},503);
  const db=env.DB;
+ if(path==='teacher-code'||path==='inquiries')return teacherDesk(path,request,db,origin,now,isOpen,env);
  if(path==='profile'||path==='teacher-drafts')return memberAPI(path,request,db,origin,now);
  if(path==='session'&&request.method==='GET'){
   const account=await member(request,db,now);

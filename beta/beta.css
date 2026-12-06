@@ -56,3 +56,5 @@
  .integrated-feed .swipe-card .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  .integrated-feed .swipe-card .actions>*{min-width:0;text-align:center;line-height:1.1}
 }
+.ask-counselor{margin-top:18px;padding:14px 0 2px;border-top:1px solid var(--line,#cdded3)}
+.ask-counselor p{margin:5px 0 12px}

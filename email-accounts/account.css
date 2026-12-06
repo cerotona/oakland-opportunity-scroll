@@ -40,3 +40,15 @@ fieldset .hint{margin:2px 0 8px}
 .draft button{display:block;margin-top:8px}
 button:disabled{opacity:.65}
 @media(max-width:400px){main{margin-top:2px}.field-grid{grid-template-columns:1fr 1fr}.field-grid label{font-size:.9rem}.field-grid select{font-size:.88rem}}
+.tile>summary{cursor:pointer;min-height:44px;align-content:center}
+.desk-tabs{display:flex;gap:6px;margin:18px 0;flex-wrap:wrap}
+.desk-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.teacher-code{display:block;font:700 .9rem/1.5 ui-monospace,monospace;overflow-wrap:anywhere;margin:10px 0}
+.new-count,.inquiry-badge{font-size:.78rem;border-radius:14px;background:#def0e3;color:#185b43;padding:2px 7px;white-space:nowrap}
+.new-count:empty{display:none}
+.inquiry-consent{display:flex;align-items:flex-start;font-size:.92rem;gap:9px}
+.inquiry-consent input{width:18px;height:18px;min-height:18px;flex:none;accent-color:#185b43}
+.inquiry-card,.library-row{border-top:1px solid #d3e0d7;margin-top:10px;padding:12px 0;overflow-wrap:anywhere}
+.inquiry-card blockquote{margin:8px 0;padding:8px 10px;border-left:3px solid #9bbaaa;background:#fff;white-space:pre-wrap}
+.library-row summary{cursor:pointer;min-height:44px}
+.library-row summary small{display:block;color:#425d50}

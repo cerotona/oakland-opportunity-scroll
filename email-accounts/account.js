@@ -1,3 +1,4 @@
+import { setupTeacherDesk } from './teacherdesk.js';
 const $=id=>document.getElementById(id);
 const form=$('accountForm'),email=form.elements.email,password=form.elements.password;
 const profileForm=$('profileForm'),draftForm=$('draftForm');
@@ -19,8 +20,8 @@ fillChoices('careerChoices','careerInterests',careers);
 fillChoices('internshipChoices','internshipInterests',internships);
 const year=new Date().getUTCFullYear();
 for(let y=year-1;y<=year+10;y++)profileForm.elements.graduationYear.add(new Option(y,y));
-const titles={login:'Sign in',signup:'Create your account',reset:'Reset your password',finish:purpose==='reset'?'Choose a new password':'Create your password',student:'Student dashboard',profile:'Set up your student profile',teacher:'Teacher dashboard'};
-const descriptions={login:'Sign in with your Opportunity Scroll email and password.',signup:'We’ll send a one-time link to verify your email before you choose a password.',reset:'Enter your account email to request a password reset link.',finish:'Choose a password with at least 15 characters.',student:'Find opportunities and manage your own profile.',profile:'Every field is optional. Your profile stays private in this version. We don’t ask for your birthday.',teacher:'Manage your opportunity drafts. This view doesn’t include student records or GPAs.'};
+const titles={login:'Sign in',signup:'Create your account',reset:'Reset your password',finish:purpose==='reset'?'Choose a new password':'Create your password',student:'Student dashboard',profile:'Set up your student profile',teacher:'TeacherDesk'};
+const descriptions={login:'Sign in with your Opportunity Scroll email and password.',signup:'We’ll send a one-time link to verify your email before you choose a password.',reset:'Enter your account email to request a password reset link.',finish:'Choose a password with at least 15 characters.',student:'Find opportunities and manage your own profile.',profile:'Every field is optional. Your profile is private by default. We don’t ask for your birthday.',teacher:'Review listing questions, search open opportunities, and manage private drafts. Student GPAs aren’t shared here.'};
 function render(){
  const hasEmail=['login','signup','reset'].includes(mode),hasPassword=mode==='login'||mode==='finish';
  $('title').textContent=mode==='profile'&&editing?'Edit your student profile':titles[mode];$('intro').textContent=descriptions[mode];
@@ -45,6 +46,7 @@ async function api(path,body,method=body?'POST':'GET'){
  if(!response.ok)throw new Error(data.error||'Account access is temporarily unavailable.');
  return data;
 }
+const desk=setupTeacherDesk(api,careers);
 async function run(action){
  if(busy)return;
  busy=true;
@@ -63,10 +65,10 @@ function openProfile(isEditing){
 async function dashboard(result,newAccount=false){
  role=result.role;
  if(role==='teacher'){
-  go('teacher');status('');await loadDrafts();
+  go('teacher');status('');await Promise.all([loadDrafts(),desk.enter('teacher')]);
  }else{
   go('student');status('');
-  ({profile:saved}=await api('profile'));render();
+  ({profile:saved}=await api('profile'));render();await desk.enter('student');
   if(newAccount)openProfile(false);
  }
 }
@@ -130,7 +132,7 @@ draftForm.addEventListener('submit',event=>{
  });
 });
 function clearPersonal(){
- saved=null;form.reset();profileForm.reset();draftForm.reset();$('drafts').replaceChildren();
+ saved=null;form.reset();profileForm.reset();draftForm.reset();$('drafts').replaceChildren();desk.clear();
 }
 $('logout').addEventListener('click',()=>run(async()=>{
  await api('logout',{});clearPersonal();go('login');status('Signed out.');

@@ -88,7 +88,8 @@ function details(id) {
   ${listingLocation(id)?`<h3>Location</h3><p>${esc(listingLocation(id))}</p>`:''}
   <h3>Next step</h3><p>${esc(item.nextStep)}</p>
   ${link(item.url,'Open official listing','primary-action')}
-  <p class="source-line">Checked ${esc(item.checked)}. ${link(item.sourceUrl??item.url,'Program information')}</p>`;
+  <p class="source-line">Checked ${esc(item.checked)}. ${link(item.sourceUrl??item.url,'Program information')}</p>
+  ${document.body.hasAttribute('data-native-accounts')?`<div class="ask-counselor"><h3>Ask a school counselor</h3><p>Send a private question about this opportunity to a teacher who shared their TeacherDesk code with you.</p><a class="secondary-action" href="./account.html?ask=${encodeURIComponent(item.id)}">Ask about this listing</a></div>`:''}`;
   $('detailsDialog').showModal();
 }
 

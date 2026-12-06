@@ -5,7 +5,7 @@ export default {
  async fetch(request,env){
   const path=new URL(request.url).pathname;
   if(path.startsWith('/api/scroll-account/')){
-   try{return await accountAPI(request,env);}
+   try{return await accountAPI(request,env,{isOpen:(id,now)=>releaseCatalog.some(item=>item.id===id&&availability(item,now)==='open')});}
    catch{return new Response('{"error":"Account access is temporarily unavailable."}',{status:503,headers:{'content-type':'application/json','cache-control':'no-store'}});}
   }
   if(request.method!=='GET'&&request.method!=='HEAD')return missing();

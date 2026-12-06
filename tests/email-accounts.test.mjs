@@ -23,7 +23,7 @@ function fixture(){
    method,
    headers:{origin:site,'content-type':'application/json',...(cookie?{cookie}:{})},
    ...(body?{body:JSON.stringify(body)}:{}),
-  }),settings,{now:time,deliver});
+  }),settings,{now:time,deliver,isOpen:(id,at)=>id==='kaiser-kp-launch-2027'&&at<Date.parse('2027-01-09')});
  }
  return {sqlite,env,mails,call};
 }
@@ -128,4 +128,44 @@ test('teacher access is approved server-side; drafts are private and there is no
  assert.deepEqual(await (await f.call('teacher-drafts',null,{cookie:teacher})).json(),{drafts:[]});
  f.sqlite.prepare('DELETE FROM scroll_verified_teachers WHERE email=?').run(school);
  assert.equal((await f.call('teacher-drafts',null,{cookie:teacher})).status,403);
+});
+test('TeacherDesk ports Emari’s inbox to native accounts with opt-in context, isolation and withdrawal',async()=>{
+ const f=fixture(),teacherEmail='desk@example.test',otherEmail='desk-other@example.test';
+ f.sqlite.prepare('INSERT INTO scroll_verified_teachers(email) VALUES (?),(?)').run(teacherEmail,otherEmail);
+ const teacher=await createUser(f,teacherEmail,'teacher'),otherTeacher=await createUser(f,otherEmail,'teacher');
+ const student=await createUser(f,email,'student'),otherStudent=await createUser(f,'other-student@example.test','student');
+ const studentProfile={grade:11,ageRange:'16-17',graduationYear:2028,gpa:3.85,careerInterests:['health'],internshipInterests:['paid']};
+ assert.equal((await f.call('profile',studentProfile,{cookie:student})).status,200);
+ assert.equal((await f.call('teacher-code',{}, {cookie:student})).status,403);
+ assert.equal((await f.call('teacher-code',null)).status,401);
+ assert.deepEqual(await (await f.call('teacher-code',null,{cookie:teacher})).json(),{code:null});
+ const {code}=await (await f.call('teacher-code',{}, {cookie:teacher})).json();
+ assert.match(code,/^C-[A-F0-9]{20}$/);
+ assert.deepEqual(await (await f.call('teacher-code',{}, {cookie:teacher})).json(),{code});
+ const payload={code,message:'Can you help me understand the eligibility?',opportunityId:'kaiser-kp-launch-2027',shareContext:false};
+ assert.equal((await f.call('inquiries',payload,{cookie:teacher})).status,403);
+ assert.equal((await f.call('inquiries',payload,{cookie:student,site:'https://different.test'})).status,403);
+ assert.equal((await f.call('inquiries',{...payload,opportunityId:'old-listing'},{cookie:student})).status,400);
+ assert.equal((await f.call('inquiries',{...payload,shareContext:true,gpa:3.8},{cookie:student})).status,400);
+ assert.equal((await f.call('inquiries',payload,{cookie:student})).status,201);
+ assert.equal((await f.call('inquiries',{...payload,shareContext:true,message:'Does my grade qualify?'},{cookie:student,time:now+1})).status,201);
+ const mine=await f.call('inquiries',null,{cookie:teacher});
+ assert.equal(mine.headers.get('cache-control'),'no-store');
+ const {inquiries}=await mine.json();
+ assert.equal(inquiries.length,2);assert.equal(inquiries[1].shared,null);
+ assert.deepEqual(inquiries[0].shared,{grade:11,ageRange:'16-17',careerInterests:['health']});
+ assert.ok(!JSON.stringify(inquiries).includes(email));
+ const id=inquiries[0].id;
+ for(const cookie of [otherTeacher,otherStudent])assert.deepEqual(await (await f.call('inquiries',null,{cookie})).json(),{inquiries:[]});
+ assert.equal((await f.call('inquiries',{id},{cookie:otherTeacher,method:'PATCH'})).status,404);
+ assert.equal((await f.call('inquiries',{id},{cookie:teacher,method:'PATCH'})).status,200);
+ assert.equal((await (await f.call('inquiries',null,{cookie:student})).json()).inquiries[0].reviewed,true);
+ assert.equal((await f.call('inquiries',{id},{cookie:otherStudent,method:'DELETE'})).status,404);
+ assert.equal((await f.call('inquiries',{id},{cookie:student,method:'DELETE'})).status,200);
+ assert.equal((await (await f.call('inquiries',null,{cookie:teacher})).json()).inquiries.length,1);
+ f.sqlite.prepare('UPDATE scroll_teacherdesk_inquiries SET expires_at=?').run(now);
+ assert.deepEqual(await (await f.call('inquiries',null,{cookie:teacher})).json(),{inquiries:[]});
+ f.sqlite.prepare('DELETE FROM scroll_verified_teachers WHERE email=?').run(teacherEmail);
+ assert.equal((await f.call('teacher-code',null,{cookie:teacher})).status,403);
+ assert.equal((await f.call('inquiries',payload,{cookie:otherStudent})).status,400);
 });

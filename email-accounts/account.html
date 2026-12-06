@@ -25,6 +25,18 @@
 <section id="studentHome" hidden aria-label="Student dashboard">
  <div class="tile"><h2>Find your next opportunity</h2><p>Explore internships, jobs, scholarships, camps, and volunteer programs.</p><a class="action" href="./">Explore opportunities</a></div>
  <div class="tile"><h2>Your student profile</h2><p id="profileState">Add or update your school details and interests whenever you want.</p><button id="editProfile" type="button">Edit student profile</button></div>
+ <details id="studentInbox" class="tile"><summary><strong>Ask a counselor</strong></summary>
+ <p>Send a question to a teacher you know using the code they shared with you. Don’t include private details such as your phone number, email, GPA, or address in your message.</p>
+ <form id="inquiryForm">
+  <label>Opportunity <select id="inquiryListing" name="opportunityId" required><option value="">Choose an open listing</option></select></label>
+  <label>TeacherDesk code <input name="code" required maxlength="22" placeholder="C-…" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+  <label>Your question <textarea name="message" required maxlength="500" rows="3"></textarea></label>
+  <label class="inquiry-consent"><input type="checkbox" name="shareContext"><span>Also share my grade, age range, and career interests from my saved profile. GPA, email, and graduation year aren’t attached.</span></label>
+  <button type="submit" class="primary">Send private inquiry</button>
+  <p id="studentInquiryStatus" role="status"></p>
+ </form>
+ <h3>Your sent inquiries</h3><div id="sentInquiries"></div>
+ </details>
 </section>
 <form id="profileForm" hidden autocomplete="off">
  <div class="field-grid">
@@ -37,7 +49,17 @@
  <fieldset><legend>What internships are you looking for?</legend><div class="chips" id="internshipChoices"></div></fieldset>
  <div class="actions"><button type="submit" class="primary">Save profile</button><button type="button" id="skipProfile">Skip for now</button><button type="button" id="clearProfile" hidden>Clear saved profile</button></div>
 </form>
-<section id="teacherHome" hidden aria-label="Teacher dashboard">
+<section id="teacherHome" hidden aria-label="TeacherDesk">
+ <nav class="desk-tabs" aria-label="TeacherDesk views">
+  <button type="button" data-desk-tab="inbox" aria-pressed="true">Inbox</button><button type="button" data-desk-tab="catalog" aria-pressed="false">Opportunity library</button><button type="button" data-desk-tab="drafts" aria-pressed="false">Drafts</button>
+ </nav>
+ <div id="deskInbox">
+  <div class="tile"><h2>Your TeacherDesk code</h2><p>Give your code to students you work with so they can ask about a specific listing.</p><output id="teacherCode" class="teacher-code">Not generated yet</output><div class="actions"><button id="generateCode" type="button">Generate code</button><button id="copyCode" type="button" hidden>Copy code</button></div><p id="codeStatus" role="status"></p></div>
+  <div class="tile"><div class="desk-bar"><h2>Opportunity inquiries <span id="newCount" class="new-count"></span></h2><button id="refreshInquiries" type="button">Refresh</button></div>
+  <p id="teacherInquiryStatus" role="status"></p><div id="teacherInquiries" aria-live="polite"></div></div>
+ </div>
+ <div id="deskCatalog" class="tile" hidden><h2>Opportunity library</h2><p>The same verified-open listings students see.</p><div class="field-grid"><label>Search <input id="deskSearch" type="search" placeholder="Title or organization"></label><label>Type <select id="deskType"><option value="">All types</option><option value="internship">Internships</option><option value="job">Jobs</option><option value="scholarship">Scholarships</option><option value="camp">Camps</option><option value="volunteer">Volunteer</option><option value="program">Other programs</option></select></label></div><p id="deskCatalogCount" role="status"></p><div id="deskCatalogRows"></div></div>
+ <div id="deskDrafts" hidden>
  <div class="tile"><h2>Draft an opportunity</h2><p>Drafts are private to you. This version does not publish drafts to the student feed.</p>
  <form id="draftForm">
   <label>Opportunity title <input name="title" maxlength="100" required></label>
@@ -47,6 +69,7 @@
   <button type="submit" class="primary">Save private draft</button>
  </form></div>
  <div class="tile"><h2>Your drafts</h2><div id="drafts"></div></div>
+ </div>
 </section>
 <p id="status" role="status" aria-live="polite"></p>
 <div class="actions"><button id="logout" type="button" hidden>Sign out</button><a id="back" href="./">Browse opportunities</a></div>
