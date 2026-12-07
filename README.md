@@ -1,4 +1,10 @@
-# Oakland Opportunity Scroll
+# Opportunist
+
+Opportunist helps students find internships, jobs, scholarships, camps, and volunteer opportunities. The current presentation build includes the swipe feed, Match Chat, native student accounts, and TeacherDesk. See the [pilot checklist](docs/native-pilot.md) for what remains before a live student launch.
+
+## Legacy prototype notes
+
+The sections below describe earlier prototypes unless labeled as the current release. The pilot uses Opportunist email and password, not ChatGPT sign-in.
 
 A phone-first opportunity feed for Oakland students ages 14–19. Students can scroll through scholarships, internships, jobs, and a student loan guide; save opportunities; get profile-based recommendations; write application drafts; and track their progress. Teachers can share opportunities with linked students. The feed loops from the last card back to the first.
 
@@ -54,7 +60,7 @@ The beta release branch packages **static files only**. Run `npm run build` to b
 
 The beta offers optional top-level Sites sign-in and ships no account or student data APIs, no GPA, no peer inbox, no counselor roles, and no sponsor tracking. The server-backed prototype can still be developed on the earlier `opportunity-scroll-refresh` branch. Do not publish that branch as the browse beta. The beta does not delete or migrate the existing production database. Re-enabling account features requires a separately scoped launch review.
 
-## Native Opportunity Scroll accounts
+## Native Opportunist accounts
 
 The email-account candidate is separate from the open-listing beta and has not been published. Build it with `npm run build`. It serves the same open-only feed plus `/account.html`. Browsing requires no account. The Worker allowlists the public beta assets and serves only `/api/scroll-account/*`; the legacy school-data, GPA-sharing, counselor, and inbox APIs remain disabled.
 
@@ -82,4 +88,4 @@ Emari’s inquiry, searchable catalog, and 30-second refresh are adapted to the 
 
 ## Integrated feed review
 
-The integrated branch brings Emari’s three-tab navigation, search range, Like, and Share into the release UI. For You filters the verified open catalog by optional age, category, typed city, and the chosen range. Following is for providers, not school counselors, and likes and follows stay in this browser only. Share uses the provider’s official application URL, so links work without an Opportunity Scroll account. The email-account backend stays separate from those local preferences.
+The integrated branch brings Emari’s three-tab navigation, search range, Like, and Share into the release UI. For You filters the verified open catalog by optional age, category, typed city, and the chosen range. Following is for providers, not school counselors, and likes and follows stay in this browser only. Share uses the provider’s official application URL, so links work without an Opportunist account. The email-account backend stays separate from those local preferences.

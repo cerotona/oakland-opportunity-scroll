@@ -17,14 +17,14 @@ const list=[opportunities[0],opportunities[2],jobs[0],opportunities[1],opportuni
 const output=process.argv[2] || 'Opportunity_Scroll_Preview.html';
 writeFileSync(output,`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Opportunity Scroll · Sponsor Pilot</title><style>${readFileSync(new URL('../public/styles.css',import.meta.url),'utf8')}
+<title>Opportunist · Sponsor Pilot</title><style>${readFileSync(new URL('../public/styles.css',import.meta.url),'utf8')}
 :root{font-family:system-ui,sans-serif}.topbar{padding-inline:clamp(14px,4vw,44px);min-height:64px;height:auto;padding-block:12px;gap:14px}.topbar .brand span:last-child{line-height:1.2}.demo-tag{font-size:.75rem;color:#d7fa4b;text-align:right;font-weight:800;letter-spacing:.1em}.preview-nav{flex-wrap:wrap;gap:6px 8px;overflow:visible;justify-content:center;height:auto;min-height:78px;padding:10px 12px max(10px,env(safe-area-inset-bottom))}.preview-nav button{min-width:0;padding:7px 11px;font-size:14px;min-height:42px;flex:0 0 auto;border:1px solid #ffffff3b;border-radius:999px}.preview-nav button.active{border-color:#d7fa4b;background:#d7fa4b;color:#101522}.preview-controls{position:fixed;right:clamp(12px,4vw,40px);top:80px;display:flex;gap:8px;z-index:31}.preview-controls button{min-height:42px;border:1px solid #ffffff65;border-radius:999px;background:#101522;color:#fff;padding:0 14px;font-weight:700}.preview-controls button:disabled{opacity:.5;cursor:default}.card-content{padding-bottom:130px}.toast{position:fixed;z-index:45;bottom:100px;left:50%;transform:translateX(-50%);background:#fbf6e9;color:#101522;padding:12px 16px;border-radius:12px;max-width:min(420px,90%);box-shadow:0 8px 24px #0005}.toast:empty{display:none}@media(max-width:420px){.preview-nav button{padding-inline:8px;font-size:13px}.card h1{font-size:clamp(34px,10vw,48px)}.preview-controls{top:76px}}
 ${readFileSync(new URL('../public/neighborhood.css',import.meta.url),'utf8')}
 .preview-nav{height:auto;min-height:72px}.preview-nav button{border-color:var(--line)}.preview-nav button.active{color:white;background:var(--forest);border-color:var(--forest)}
 .demo-tag{color:var(--muted);font-weight:650;letter-spacing:0;font-size:13px}.preview-controls{top:76px}.preview-controls button{background:#fff;border-color:var(--line);color:var(--forest);min-height:36px}.toast{background:#e7f3e9;color:var(--ink);border:1px solid var(--line)}
 .feed .card{padding-top:122px}
 </style></head><body><div class="app-shell">
-<header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true">O</span><span>Opportunity Scroll</span></div><span class="demo-tag">Design preview</span></header>
+<header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true">O</span><span>Opportunist</span></div><span class="demo-tag">Design preview</span></header>
 <div class="preview-controls"><button type="button" id="nextCard">Next card</button></div>
 <main id="feed" class="feed" tabindex="0" aria-label="Opportunity feed">${insertSponsor(list,card,pilotExample,c=>sponsorCardHTML(c,{demo:true}))}</main>
 <nav class="bottom-nav preview-nav" aria-label="Filter by opportunity type">

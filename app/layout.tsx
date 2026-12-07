@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Oakland Opportunity Scroll",
+  title: "Opportunist",
   description: "Scholarships and internships for Oakland youth ages 14–19.",
   icons: {
     icon: "/favicon.svg",

@@ -66,7 +66,7 @@ async function api(path,body,method=body?'POST':'GET'){
 const previewJS=(shared+'\n'+(js.slice(0,start)+demo+js.slice(end)).replace(/^import .+;\n/gm,'')).replace('function render(){','function render(){demoFields();')+ '\ndemoFields();';
 const preview=html
  .replace('<link rel="stylesheet" href="./account.css"><script type="module" src="./account.js"></script>',()=>'<style>'+css+'\n.demo{padding:12px;border-radius:12px;background:#e9f2eb;color:#244136}</style>')
- .replace('<header><a href="./">← Opportunity Scroll</a></header>','<header><strong>Opportunity Scroll · Account preview</strong></header>')
+ .replace('<header><a href="./">← Opportunist</a></header>','<header><strong>Opportunist · Account preview</strong></header>')
  .replace('<main>','<main><p class="demo"><strong>Demo only.</strong> Try Student or Teacher with sample accounts. No emails are sent. To try the inbox, use code <strong>C-0123456789ABCDEF0123</strong> to send a sample inquiry as a student, then sign out and back in as a teacher. Edits disappear when you refresh.</p>')
  .replace('<p id="status"','<button id="demoOpen" type="button" hidden>Open sample verification email</button><p id="status"')
  .replace('<a class="action" href="./">Explore opportunities</a>','<p class="hint">The swipe feed is in the separate feed preview.</p>')

@@ -29,5 +29,5 @@ const chat=await readFile(join(root,'public','match.html'),'utf8');
 await writeFile(join(dist,'match.html'),chat.replace('<body>','<body data-open-only>'));
 await cp(join(dist,'index.html'),join(dist,'feed.html'));
 await mkdir(join(dist,'feed'),{recursive:true});
-await writeFile(join(dist,'feed','index.html'),'<!doctype html><meta charset="utf-8"><title>Opportunity Scroll</title><meta http-equiv="refresh" content="0;url=/feed.html"><a href="/feed.html">Open Opportunity Scroll</a>');
+await writeFile(join(dist,'feed','index.html'),'<!doctype html><meta charset="utf-8"><title>Opportunist</title><meta http-equiv="refresh" content="0;url=/feed.html"><a href="/feed.html">Open Opportunist</a>');
 console.log('Open-only release:',Object.fromEntries(['internship','job','scholarship','program','camp','volunteer'].map(type=>[type,selected.filter(item=>item.type===type).length])));

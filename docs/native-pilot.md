@@ -1,6 +1,6 @@
-# Opportunity Scroll pilot launch
+# Opportunist pilot launch
 
-Candidate: `opportunity-scroll-integrated`. The current public release is separate. This candidate retains guest browsing and uses Opportunity Scroll email/password authentication, not host sign-in. Start with a school-approved teacher and adult-controlled test accounts before inviting students.
+Candidate: `opportunity-scroll-integrated`. The current public release is separate. This candidate retains guest browsing and uses Opportunist email/password authentication, not host sign-in. Start with a school-approved teacher and adult-controlled test accounts before inviting students.
 
 ## Deployment checklist
 

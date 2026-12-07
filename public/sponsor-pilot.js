@@ -32,6 +32,6 @@ export function sponsorCardHTML(c, { demo = false } = {}) {
       <h1>${escape(c.title)}</h1><div class="org">Paid placement by ${escape(c.advertiser)}</div>
       <p class="summary">${escape(c.description)}</p><div class="facts"><span class="fact"><b>OFFER</b> ${escape(c.offer)}</span></div>
       <div class="actions">${demo ? '<button class="primary-action demo-sponsor-action" type="button">Try sponsor button</button>' : `<a class="primary-action" href="${escape(c.url)}" target="_blank" rel="noopener noreferrer sponsored">Visit sponsor</a>`}</div>
-      <p class="source-line">${demo ? 'Fictional sponsor for this preview.' : 'This is advertising, not an Opportunity Scroll recommendation. Verify details with the sponsor.'}</p>
+      <p class="source-line">${demo ? 'Fictional sponsor for this preview.' : 'This is advertising, not an Opportunist recommendation. Verify details with the sponsor.'}</p>
     </div></article>`;
 }

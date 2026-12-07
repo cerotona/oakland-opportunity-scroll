@@ -140,7 +140,7 @@ const teacherCode=/^C-[A-F0-9]{20}$/;
 const validInquiryId=id=>typeof id==='string'&&/^[a-f0-9-]{36}$/.test(id);
 async function teacherDesk(path,request,db,origin,now,isOpen,env,policy){
  const method=request.method;
- if(method!=='GET'&&request.headers.get('origin')!==origin)return json({error:'Use the Opportunity Scroll page to continue.'},403);
+ if(method!=='GET'&&request.headers.get('origin')!==origin)return json({error:'Use the Opportunist page to continue.'},403);
  const account=await member(request,db,now,policy);
  if(!account)return json({error:'Sign in to continue.'},401);
  const session=[digest(sessionToken(request)),now,policy.teacherJSON];
@@ -222,7 +222,7 @@ async function sendMail(env,{email,link,purpose}){
  const signup=purpose==='signup';
  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.SCROLL_MAIL_API_KEY,'content-type':'application/json'},body:JSON.stringify({
   from:env.SCROLL_MAIL_FROM,to:[email],
-  subject:signup?'Finish creating your Opportunity Scroll account':'Reset your Opportunity Scroll password',
+  subject:signup?'Finish creating your Opportunist account':'Reset your Opportunist password',
   text:`Open this one-time link within 30 minutes: ${link}\n\nIf you didn’t request it, ignore this email. Never share this link.`,
  })});
  if(!r.ok)throw new Error('Email could not be delivered.');
